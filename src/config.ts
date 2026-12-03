@@ -90,7 +90,7 @@ export const navBarConfig: NavBarConfig = {
 					// Six triggers do not fit at the md breakpoint (measured), so these
 					// two only leave the dropdown once there is room for them.
 					name: "Git",
-					url: "https://git.jianl.dev",
+					url: "https://code.jianl.dev",
 					external: true,
 					showFrom: "lg",
 				},
