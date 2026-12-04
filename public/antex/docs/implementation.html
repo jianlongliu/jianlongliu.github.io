@@ -1,0 +1,717 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>实现与验收 - antex 技术文档</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f4f3ee">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/antex-e837bbbf.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-2c24eb50.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c45036e7.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">antex 技术文档</h1>
+
+                    <div class="right-buttons">
+                        <a class="antex-nav-link" href="../index.html">主页</a>
+                        <a class="antex-nav-link" href="../showcase.html">界面</a>
+                        <a class="antex-nav-link" href="../en.html" lang="en">EN</a>
+                        <a href="https://github.com/jianlongliu/antex" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="实现与验收细节分册"><a class="header" href="#实现与验收细节分册">实现与验收（细节分册）</a></h1>
+<blockquote>
+<p>本文是 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的细节分册（2026-10-02 拆出）：实现过程、验证法、审批流程、排错开关都在这里，别当入门材料读。</p>
+</blockquote>
+<h2 id="实现清单"><a class="header" href="#实现清单">实现清单</a></h2>
+<p><strong>未实现（一条也不再单独列：分类、补法、依据都在 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的「状态」那份清单里）</strong></p>
+<p><strong>已实现（均已实测）</strong></p>
+<ul>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>真 v2 TUI 起界</strong> —— 顶栏、块字 logo、composer、页脚全部由垫片喂出</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>提示词送达</strong> —— <code>POST /api/session</code> → <code>POST …/model</code> → <code>POST …/prompt</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>真 Ante 回复</strong> —— <code>ante-sdk</code> 连 <code>ante serve --stdio</code>；模型名、耗时、token 均为真实数据</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>流式文本</strong> —— <code>step.started</code> → <code>text.started</code> → <code>text.delta</code> ×N → <code>text.ended</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>推理（thinking）</strong> —— <code>session.reasoning.started/delta/ended</code>，显示为 <code>+ Thought · 762ms</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>工具调用</strong> —— 发出去的工具名按<strong>客户端的拼法</strong>映射，于是每一步都由客户端自己的单元格渲染，而不是通用的 key/value 块。映射表（<code>client_tool_name</code> / <code>client_tool_args</code>）：<code>Bash</code>→<code>shell</code>、<code>Read</code>→<code>read</code>、<code>Write</code>→<code>write</code>、<code>Glob</code>→<code>glob</code>、<code>Grep</code>→<code>grep</code>、<code>WebFetch</code>→<code>webfetch</code>、<code>WebSearch</code>→<code>websearch</code>、<code>Agent</code>→<code>subagent</code>、<code>AskUser</code>→<code>question</code>，另把 <code>Read</code>/<code>Write</code> 的 <code>file_path</code> 补一个 <code>path</code>（客户端只读 <code>path</code>）。实测渲染：<code>$ echo hi</code> + 输出、<code>✓ General Subagent — 查 activspot 是什么</code>、<code>→ Read demo.md</code>（探索类会被客户端并成 <code>Explored: 1 read</code> / <code>1 search</code>）、<code>→ Asked 1 question</code>（<strong>选项不在这一格里</strong>，见下条「提问」）。<strong>没映射的</strong>：<code>Edit</code>（它的单元格要预计算的 patch 元数据，硬映射只会退化成空块）、<code>TodoWrite</code>、<code>ViewImage</code> —— 保留 Ante 原名、继续走通用块（参数与输出都在）。<strong>也没转的</strong>：Ante 的 <code>ToolUpdate</code>（子代理排队等 slot 时才发）没转成 <code>session.tool.progress</code>——那个事件只喂单元格的 metadata 字段，而 Subagent 单元格不读它，转了界面上看不出差别。<strong>子代理只有这一层</strong>：Ante 不推子代理内部活动，所以块里不会长出子会话（见 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的「遗弃」）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>提问（<code>AskUser</code>）—— 选项列表</strong> —— 工具单元格只会写 <code>→ Asked 1 question</code>：<strong>选项在客户端自己的「表单」里</strong>（<code>routes/session/form.tsx</code>；单选的坑位是 <code>string</code> 字段带 <code>options</code>，客户端没有 enum 字段类型），而垫片原先从不发 <code>form.created</code>、<code>/api/session/{id}/form</code> 还恒答空，于是提问在界面上等于没有选项。现在 <code>ToolStart(AskUser)</code> 除三个 tool 事件外再发一条 <strong><code>form.created</code></strong>：Ante 的 <code>questions[]</code> 逐条落成一个 field（<code>header</code>→<code>title</code>、<code>question</code>→<code>description</code>、<code>options[].label</code> 同时当 <code>value</code> 与 <code>label</code>、<code>multiple</code> 决定 <code>multiselect</code> 还是 <code>string</code>、<code>custom</code> 默认开＝允许写选项外的答案），form 的 <code>id</code> 由 <code>call_…</code> 推出（同一问不会开两次）、<code>metadata.tool</code> 指回那条调用。三条路由补齐：<code>GET …/form</code>（列在挂的那份，裸 <code>{data:[…]}</code>，schema 同 <code>/inbox</code> 一样严格）、<code>POST …/form/{id}/reply</code>、<code>DELETE …/form/{id}</code>（取消）。<strong>答案怎么回到 Ante</strong>：Ante <strong>没有「作答」这个 op</strong> —— 提问是被<strong>下一条用户输入</strong>结掉的（实测 <code>ToolStart</code> 之后 56 秒才 <code>ToolEnd{Completed}</code>，正是用户下一条消息到达那一刻），所以 reply 把选中的 label 拼成一条普通用户消息（<code>回答提问：</code> + 每问一行 <code>- &lt;header&gt;：&lt;label&gt;</code>）走<strong>原本的 prompt 路由</strong>（<code>session_prompt</code>），转录里出现的就是用户自己那句话、模型那边收到的也是它；<code>DELETE</code> 则什么都不发（Ante 撤不回，下一条消息照样结掉）。调用结束时（<code>ToolEnd</code>）按 call id 清掉在挂的 form 并发 <code>form.cancelled</code>，提示不会比调用活得久。<strong>必须带 <code>location</code></strong>：客户端 store 里<strong>第二段 switch 的开头就是 <code>if (!event.location) return</code></strong>（<code>packages/client/src/solid/data.ts</code>），<code>form.created</code> 正落在那道门后面——而垫片所有事件都不带 <code>location</code>，于是这条被读进来又<strong>静默丢掉</strong>：没有报错、没有日志、<code>GET …/form</code> 照样取得到，只按 curl 验会误判成「垫片没问题」。现在这三条 form 事件改走 <code>publish_located()</code>（事件级 <code>{"directory":…}</code>），而且 <strong>form 对象自己也带一份</strong>：客户端的 <code>removeForm</code> 对没有 location 的 form 一律放行（＝永远摘不掉提示）。同一支里还有 <code>provider.updated</code> / <code>model.updated</code> / <code>vcs.branch.updated</code> 那类目录事件，垫片<strong>有意</strong>不发它们（<code>permission.asked</code> 在前一段，所以审批一直好使）。<strong>验证法</strong>：<code>antex serve PORT</code> + <code>curl</code> 只能验垫片这一侧——<code>POST /api/session</code> 建会话 → prompt 一句「请调用一次 AskUser 问我…」→ <code>ANTE_SHIM_TRACE</code> 里出现 <code>PUB form.created</code> 且 <code>GET /api/session/&lt;id&gt;/form</code> 取得到它 → <code>POST …/form/&lt;formID&gt;/reply -d '{"answer":{"q0":"…"}}'</code> 回 204、列表随即为空、trace 里 <code>Evt::UserInput</code> 带的正是那条「回答提问」文本。<strong>要算过必须进 TUI</strong>：<code>script/tui_drive.py --send '18:请调用一次 AskUser 问我：午饭吃什么？两个选项：吃面、吃饭。\r' --send '45:\r' --after 45</code> → 屏上先出 <code>1. 吃面 … 3. Type your own answer</code> 与 <code>↑↓ select  enter submit  esc dismiss</code>，回车后转录里出现用户那条 <code>回答提问：</code> <code>- 午饭：吃面</code>、模型接着往下走（本机已实测）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>审批</strong> —— Ante 暂停 → TUI 弹 <code>△ Permission required</code> → 在 TUI 批准 → <code>ApprovalResponse</code> → Ante 继续执行</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>消息顺序与去重</strong> —— <code>inbox.enqueued</code>+<code>delivered</code> 入列表；复用客户端提交自带的 message id。<strong>顺序的坑</strong>：客户端收到 <code>session.inbox.delivered</code> 会把那条 prompt <strong>移到转录末尾</strong>（<code>packages/client/src/solid/data.ts</code> 的 <code>draft.splice</code> + <code>draft.push</code>），而 <code>session.step.started</code> 会追加助手消息——所以垫片<strong>必须先发 <code>delivered</code>、再发 <code>step.started</code></strong>，反过来就把回复画在提问上面。另有一处重复：回合结束的收尾（<code>take_steers</code>）会把<strong>已经送达过</strong>的 steer 消息再宣布一次，客户端于是又把它推到末尾（这一次推到回复之后）；现在 step 边界发过 <code>delivered</code> 的会记进 <code>Store::delivered</code>，收尾时用 <code>claim_delivered</code> 跳过。<strong>验证法（不必进 TUI）</strong>：<code>ANTE_SHIM_TRACE=/tmp/t.log antex serve PORT</code> → 建会话并发一条 prompt → <code>/tmp/t.log</code> 里 <code>PUB session.inbox.delivered</code> 必须<strong>只有一条</strong>，且紧跟在 <code>PUB session.step.started</code> <strong>之前</strong></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>多轮消息落位</strong> —— 三条连发实测：用户与回复正确交错（前两条因排队相邻属正常）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>中断收尾</strong> —— Esc 两下（第一下上膛、第二下中断）后 Ante 正常收尾：工具单元格变 <code>✗</code>、转轮停止</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>失败可见</strong> —— Ante 那轮失败时补发 <code>session.step.failed</code> + <code>session.execution.failed</code>（两者都必带 <code>error</code>），TUI 显示 <code>Error: …</code> 而不是空转</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>会话列表 / <code>/sessions</code></strong> —— <code>GET /api/session</code> 列 <code>~/.ante/sessions/*/</code>（实测 209 条 = <code>ls ~/.ante/sessions | wc -l</code>、时间倒序、标题=首条用户消息；用户改过名的读 <code>title.txt</code>，见 <code>/rename</code>）。<strong>优先读 <code>meta.json</code>；缺失时从 <code>events.jsonl</code> 兜底</strong>——Ante 只在 <code>TurnEnd</code> 写 <code>meta.json</code>，回合没跑完的会话只有日志（见下条）。<strong>选择器实测已列出真 Ante 会话</strong>；<strong>每条都报垫片自己的 location</strong>（<code>prj_shim</code> @ <code>default_directory()</code>）——报 Ante 的真实 <code>dir</code> 会让选择器去 sync 一个 <code>/api/location</code> 答不出的目录，于是第二次打开变成 “Could not load sessions.”</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>恢复会话：历史渲染</strong> —— <code>/sessions</code> 选中一条即加载历史（用户消息 + 助手回复 + 工具块）。<strong>病根：<code>GET /api/session/{id}</code> 少了 <code>data</code> 信封</strong>（该路由 schema 是 <code>{data: Session.Info}</code> 且 <code>additionalProperties:false</code>），客户端读 <code>response.data.id</code> 得 undefined，抛 <code>undefined is not an object (evaluating 'Ae.id')</code>，<strong>只在界面上弹个小 toast、不换视图</strong>——所以看着像「点了没反应」</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>记录回读（打开会话时那份 transcript）</strong> —— 打开一条会话，客户端会 <code>GET /api/session/{id}/message</code>（<code>limit=20&amp;order=desc</code>），拿到后<strong>按 id reconcile 整份替换</strong>本地记录。垫片这份数据原先有两个毛病：① 会话正在跑时它回的是自己的内存副本，<strong>而那份只有用户自己发的提示词</strong>（助手内容一律由客户端自己从事件里折）——于是再读一次，回答、思考、工具全被抹掉，只剩一串光秃秃的用户消息（顺序看着也就错了）；② 不在跑时走的是 v1 折叠，<strong>只认 <code>UserInput</code> / <code>TurnStart</code> / 最终文本</strong>：思考块、工具调用、多步全丢，且 <code>AgentMessage</code> 只认「上一条是 assistant」——<strong>插嘴一条之后，后面每一步的回答都被静默丢掉</strong>。现在改成<strong>一律从 Ante 的 <code>events.jsonl</code> 重放</strong>，按 opencode 的真实形状折：<strong>一个 step（一次模型调用）一条 assistant 消息</strong>，内含 <code>reasoning</code> / <code>text</code> / <code>tool</code> 三种 part，工具由 <code>ToolEnd</code> 收尾成 <code>completed</code>/<code>error</code>、<code>UsageUpdate</code> 填 tokens、<code>TurnEnd</code> 收尾（失败的回合单独落一条带 <code>error</code> 的 assistant 消息）。两处 id 必须和客户端对得上，否则一次重读要么翻倍要么丢：</p>
+<ul>
+<li><strong>assistant</strong>：id = <code>msg_&lt;turn_id&gt;_&lt;第几步&gt;</code>（<code>step_message_id</code>）。活会话的 pump 与日志重放<strong>用同一个函数算</strong>，所以同一 step 在哪边都是同一个 id；</li>
+<li><strong>user</strong>：<code>Store.handed</code>（交给 Ante 的文本 → 客户端自己的消息 id）在重放时认领回去——客户端那条是它自己铸的 id，换一个就会出现两条一样的提问。<code>forget_sent</code> 会在交付时清掉映射，所以这份另存；</li>
+<li>客户端自己的会话 id 与 Ante 存档名不同时，回读要先用 <code>Ante::archive_of</code> 映射到存档（否则读的是不存在的目录，transcript 直接空）。
+<strong>客户端补两处</strong>（见 <a href="client-patches.html">client-patches.md</a> 的补丁清单）：拉取不再丢掉「这次没提到的行」（idle / compaction / 切换 / 正在流的那一步都是客户端自己从事件折的），以及 <code>editText</code> 在缺 text part 时补建一个（重读恰好落在一步中间时，后续 delta 才不会无处可落）。<strong>验证法</strong>：<code>antex serve PORT</code> → <code>curl -s 'localhost:PORT/api/session/&lt;存档 id&gt;/message'</code>，一条多步会话应是「用户 → 每步 think/text/tool → …」，<code>TurnEnd</code> 那条带 <code>time.completed</code>；活会话再抓一遍 SSE 里 <code>session.step.started</code> 的 <code>assistantMessageID</code>，应与回读出的 id 逐条相等。<strong>TUI 验证法</strong>：<code>script/tui_drive.py --send '12:/sessions\r'</code>，帧里应列出真 Ante 标题；再手动选一条带工具的会话，帧里应看到 <code>+ Thought</code> 与 <code>✓ Bash [...]</code> 行（选择器里发键不落：中英文都试过，最终帧仍停在未过滤的列表上——这一步留给手） <strong>Ante 0.3.5 起 rewind 是追加的 <code>SessionRewound</code> 记录，不再重写 <code>events.jsonl</code></strong>：<code>replay_session()</code> 必须按 <code>to</code>（turn id）截断，否则重开已撤销的会话会把撤掉的提示词/回合吐回来；<code>log_title()</code> 同样跳过被撤销的首条提示词。2026-11-14 已修并实测（撤销 <code>exit</code> 的那条会话，回放变为空、标题回到 <code>untitled</code>）。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>恢复旧会话后继续对话</strong> —— 从前垫片只认「本进程第一个 prompt」建的那一个 Ante 会话（进程级 <code>started</code> 标志），此后的 prompt 一律 <code>UpdateSession</code>+<code>UserInput</code>，<strong>从不看 URL 里的会话 id，也从不发 <code>Op::ResumeSession</code></strong>——消息因此进了当时那个新会话，只是事件按 <code>active</code> 路由，<strong>看着</strong>留在旧会话里（磁盘上则是另一条会话）。现在 <code>Ante.live</code> 记住当前连接驱动的会话：prompt 指向别的会话、且 <code>~/.ante/sessions/&lt;id&gt;/</code> 有存档就 <code>ResumeSession</code>（真续写，Ante 把新内容写回该 id 的日志），没有存档才 <code>StartSession</code>。<strong>顺带处理 ResumeSession 自带的整份历史重放</strong>：<code>Ante.replay_turn</code> 守卫把它丢掉，直到我们自己那条 <code>UserInput</code> op 触发的 <code>TurnStart.turn_id</code> 出现（该值就是那条 op 的 id）；被拒或 20s 超时则放行并清掉绑定，下一条消息重新定位。<strong>验证法（不必进 TUI）</strong>：<code>antex serve PORT</code> 起服务 → <code>POST /api/session</code> 建会话并 prompt 一次（Ante 那边落一条新目录 <code>ses_A</code>）→ 再 prompt <code>ses_A</code>、以及另一个已有目录的会话 → 核对各自的 <code>.ante/sessions/&lt;id&gt;/events.jsonl</code> 有没有收到新 <code>UserInput</code>（判据：消息落进<strong>被指向的那条</strong>）；同时本轮 SSE 里 <code>session.step.started</code> 只能出现一次，多于一次就是重放没挡住。垫片日志出现 <code>ante: 切到旧会话 &lt;id&gt;（ResumeSession）</code> 即走了恢复路径——一体化模式看 <code>/tmp/antex.log</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>删除会话（<code>Ctrl+D</code>，按两下确认）</strong> —— <code>DELETE /api/session/{id}</code> → 删掉 <code>~/.ante/sessions/&lt;id&gt;/</code>（<strong>Ante 自己的存档，删了所有前端都看不到</strong>，返回 204）；id 必须是单一路径段（否则 400），没有存档回 404，正在跑的那条拒删（400，先 Esc 中断）。<strong>要删的是 Ante 的存档名，而客户端新会话用的是它自己编的 id</strong>（<code>StartSession</code> 不接收 id，Ante 自己铸 <code>ses_01M3…</code>）——靠 <code>Evt::SessionStart</code> 里带的 <code>session_id</code> 建立对应（<code>Ante.archives</code>），否则按客户端 id 删会 404。<strong>顺带修掉两个「会话凭空消失」</strong>：① 列表原先只读 <code>meta.json</code>，而 Ante <strong>只在 <code>TurnEnd</code> 写它</strong>——回合没跑完（卡在提问 / 被杀）的会话只剩 <code>events.jsonl</code>，于是从列表里消失；现在缺 <code>meta.json</code> 就从日志取首条 <code>UserInput</code> 当标题、首个事件时间当创建时间（模型回落到当前配置）。② 续写判据同样从「有 <code>meta.json</code>」改成「有目录」，再进而是在 resume 前把缺的存档补出来（见「存档修复」），这种会话被打开时不会<strong>另开一条新会话</strong>、历史也不会少一半。<strong>已知边界</strong>：删完若还有<strong>孤儿 Ante 进程</strong>（<code>fuser -k</code> 只杀垫片，<code>ante serve --stdio</code> 子进程还活着），它退出时会把 <code>meta.json</code>/<code>dialog.json</code> 写回目录（实测复现，<code>events.jsonl</code> 不会回来）——真要清干净就确认目录不在了。<strong>验证法（不必进 TUI）</strong>：<code>antex serve PORT</code> → （a）<code>curl -X DELETE localhost:PORT/api/session/&lt;编的 id&gt;</code> → 404；（b）<code>POST /api/session</code> 建会话 + prompt 一次 → 用<strong>客户端那个 id</strong> 删 → 204 且 Ante 目录消失、垫片日志出现 <code>session: 删除会话 &lt;id&gt;（存档 …）</code>；（c）挑一条没有 <code>meta.json</code> 的存档（<code>ls ~/.ante/sessions/*/meta.json</code> 比对）→ 列表能看到它，prompt 一次垫片日志出现 <code>切到旧会话 …（ResumeSession）</code> 且新事件落进<strong>同一个</strong>目录</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>插嘴 / 排队（<code>Ctrl+S</code>）</strong> —— opencode 的提交带 <code>delivery</code>：<code>steer</code>（回车，默认）走 Ante 的 <strong><code>Op::Steer</code></strong>，插进正在跑的那一轮；<code>queue</code>（<code>&lt;leader&gt;return</code>）<strong>由垫片自己持有</strong>（<code>Store::pending</code>），到回合边界（<code>TurnEnd</code>）才作为 <code>Op::UserInput</code> 交给 Ante——Ante 撤不回已提交的输入，放在垫片手里「插嘴 / 删除」才都算数。补齐 inbox 三件套：<code>GET …/inbox</code>（列出持有的条目，字段含 <code>delivery</code>/<code>payload.text</code>）、<code>PATCH …/inbox/{id}</code>（<code>{"delivery":"steer"}</code> 插嘴、<code>"queue"</code> 保持；该条已交给 Ante 时回 <strong>409</strong>）、<code>DELETE …/inbox/{id}</code>（丢弃；同样对已交给 Ante 的回 409）。<strong>客户端侧补了上游没有的键位</strong>：<code>ctrl+s</code>（见 <a href="client-patches.html">client-patches.md</a> 的三处补丁）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>「未送达」标记（插嘴 / 排队的消息，模型读到没有）</strong> —— 递出去 ≠ 模型看见了：<code>Op::Steer</code> / <code>Op::UserInput</code> 只是<strong>递给</strong> Ante，<code>Evt::UserInput</code> 也只是 Ante <strong>收下</strong>（实测工具还在跑时就发），真正进上下文是<strong>下一个 step 开始</strong>那一下。所以 <code>session.inbox.delivered</code> 不再在提交时发：收 <code>Evt::UserInput</code> 只把该条记进 <code>Store::acked</code>，等 <code>session.step.started</code> 才发 <code>delivered</code>（<code>take_acked</code>）；<code>TurnEnd</code> 把仍没送到的（<code>take_steers</code>）按已送达收尾——否则角标会一直挂着。<code>flush_queue</code> 与 <code>PATCH …/inbox/{id}</code> 也只把持有时那条改成 <code>steer</code>（<strong>不</strong>算送达），「已交给 Ante 的改不回去」由此自洽。客户端在消息下方画一枚<strong>斜体 <code>Pending...</code></strong> 角标，队列 dock 从 <code>N queued</code> 改成 <code>N Pending... · 内容</code>（<code>routes/session/index.tsx</code>）。<strong>验证法（不必进 TUI）</strong>：<code>antex serve PORT</code> → <code>POST …/prompt</code>（<code>delivery: steer</code>）后立刻 <code>GET …/inbox</code> 应看到那条挂着；<code>ANTE_SHIM_TRACE</code> 里 <code>Evt::UserInput</code> 之后<strong>不能</strong>紧跟 <code>PUB session.inbox.delivered</code>，要等该轮的下一个 step。<strong>TUI 验证法</strong>：<code>script/tui_drive.py --send '8:请调用一次 Bash 跑 sleep 30，然后再汇报。\r' --send '22:插一句：结束后末尾加一行 END。\r'</code>，插嘴那条的角标应一直挂到 <code>sleep</code> 跑完、下一步开始</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>多标签（session tabs）临时关掉</strong> —— opencode v2 的 session tabs 要服务端<strong>同时</strong>驱动多条会话：切标签就是切会话，而垫片只有一条 Ante 连接（<code>Ante.live</code>），多标签一「同步」（客户端会替每个标签预取 message / pending / permission）就互相抢会话，界面整个乱掉。真做得让垫片并发驱动多会话，代价不合算，<strong>先临时关掉</strong>（摘掉入口而已，真开发多标签挂在「状态」的待定里）：<code>~/.config/opencode/cli.json</code> 里 <code>tabs.mode = "off"</code>（herdr 里本来就是 auto→关，现在哪都一样，切会话走 <code>/sessions</code> 或 quick slot）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>Ante 做不了的入口从界面里摘掉</strong> —— 见 <a href="client-patches.html">client-patches.md</a></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>思考块按时收尾</strong> —— 真 server 的推理是「一次性 <code>reasoning.ended</code> + 全文」，Ante 是流式 delta、而聚合的 <code>Thinking</code> 要等整步结束才到（实测比正文晚 1 秒以上，期间那行 <code>Thought</code> 一直转圈）。垫片自己缓存 delta，遇到首个正文 delta / 工具调用 / 回合结束就把 <code>reasoning.ended</code>（带缓存全文）补在正文前面，顺序回到标准的 <code>reasoning.ended</code> → <code>text.started</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>首 token 那几秒不空屏</strong> —— 实测「提交 → 模型吐第一个字」有 <strong>2.3 秒</strong>（思考型模型预填期间不产出任何内容），那段的转录区<strong>一片空白</strong>，只有页脚在动；垫片造不出不存在的 part（硬塞会留下假 <code>Thought</code> 行）。改成客户端补一行占位（<code>routes/session/index.tsx</code>：会话在跑、且没有任何未完成的助手消息时画 <code>⠦ Thinking</code>），实测空窗 <strong>2341ms → 169ms</strong>，真推理行一到即接管（见 <a href="client-patches.html">client-patches.md</a> 的第四处补丁）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>模型选择</strong> —— <code>/api/model</code>、<code>/api/provider</code> 由 <strong><code>ante catalog</code> 的合并目录驱动</strong>，再筛成「<strong>连得上的</strong>」：有 env key（进程环境或 <code>auth/api_keys.json</code>）、有 OAuth 凭证（<code>auth/&lt;preset&gt;.json</code>）、或本来就免凭证的才列（<code>settings.json</code> 那对永远保留）。<strong>口径跟 Ante 自己的 <code>/providers</code> 一致</strong>——合并目录是「Ante 能跑的全部」，把没凭证的也列出来只会换来一次失败的回合；用户的 <code>catalog.json</code> 只是这份列表的一部分，<strong>内置供应商（<code>openai-subscription</code>、<code>antix</code> …）只存在于合并结果里</strong>，只读那个文件就永远选不到它们（实测：旧口径 81 个模型 / 9 个 provider，新口径 112 个模型 / 11 个 provider，<code>/connect</code> 签完 ChatGPT 会变成 12 个）。默认项取 <code>settings.json</code> 的 <code>provider</code>+<code>provider_model</code> 并排在首位；客户端选的模型在建会话与 <code>POST …/model</code> 两条路径都会下发 Ante（对应 <code>StartSession</code> / <code>UpdateSession</code>）。<strong>会话对外报的模型</strong>跟客户端走：建会话时记下 body 里的那对、切模型时就地更新，<code>GET /session/{id}</code> / 会话列表 / 历史回放各读各的（内存副本或 Ante 自己的 <code>meta.json</code>）；只有客户端一次都没选过才回落到 <code>settings.json</code>——之前这几处一律报 <code>settings.json</code> 那对，于是列表里显示着一个该会话从没跑过的模型。</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/connect</code>：Ante 的供应商登录</strong> —— opencode 的 <code>/connect</code> 读的是 <code>GET /api/integration</code>（integration = 要凭证的服务），而 Ante 的 provider 正好同构（<code>auth.bearer.env_key</code> / <code>auth.bearer.oauth_preset</code>），所以是<strong>翻译</strong>不是打桩：每条 provider 一条 integration，方法给 <code>oauth</code> / <code>key</code> / <code>env</code>，已持有凭证的报成 connection（<code>auth/api_keys.json</code> 的 key、<code>auth/&lt;preset&gt;.json</code> 的 OAuth）。<strong>签名三条路</strong>：① <code>POST …/connect/key</code> 把 key 写进 Ante 自己的 <code>auth/api_keys.json</code>（读-改-写 + 临时文件 rename，权限 600，首次写入前留一份 <code>.bak</code>）；② <strong>ChatGPT（<code>oauth_preset = openai</code>）由垫片自己跑</strong> Codex OAuth——<code>client_id=app_EMoamEEZ73f0CkXaXp7hrann</code>、<code>redirect_uri=http://localhost:1455/auth/callback</code>、<code>id_token_add_organizations</code> 与 <code>codex_cli_simplified_flow</code> 全部<strong>从 Ante 二进制里读出来的</strong>（<code>strings</code>），PKCE S256 + 本地回调 + 令牌交换，成功后写 <code>~/.ante/auth/openai.json</code>；③ <strong>Antix 交给 <code>ante auth login antix</code></strong>（子进程带 <code>Authorize URL:</code> 那行取出来交给对话框，退出码定成败，取消即 kill）。<strong>Anthropic 订阅明确报「还没实现」</strong>（它的端点与回调在二进制里不成套，宁可说不做）。<code>/api/credential</code> 的 list / delete / activate 一并接上（delete 删的是 Ante 那份真凭证）；rename 拒绝，因为 Ante 的凭证按供应商命名、没有标签可改。</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>shift+tab</code> 切权限模式</strong> —— 三项<strong>直接用 Ante 自己的说法</strong>（<code>auto</code>/<code>strict</code>/<code>yolo</code>，不经过 opencode 的 build/plan 再翻译），实测 composer 循环 <code>Auto → Strict → Yolo</code>，且<strong>以 <code>settings.json</code> 里配的那个打头</strong>；切换是真差别（<code>strict</code> 下危险命令弹审批）。<strong>agent 是在「建会话」的 body 里传的</strong>（<code>{agent, id, model, location}</code>），不是发消息时</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>boot 接口全套</strong> —— <code>health</code> <code>location</code> <code>fs/list</code> <code>agent</code> <code>provider</code> <code>model</code> <code>config</code> <code>vcs</code> <code>project</code> <code>plugin</code> <code>migration</code> …。<strong><code>/api/health</code>（同 <code>/api/info</code>）的版本自报</strong>：<code>version</code> = <strong>Ante 后端版本</strong>（启动自检时 <code>ante --version</code> 读到的，如 <code>0.2.5</code>；读不到则 <code>unknown</code>），<code>antex</code> = <strong>构建日期</strong>（<code>build.rs</code> 烤进去，如 <code>2026-09-29</code>——垫片自己没有发布节奏，跟着 Ante 和 opencode 走，日期就是它的版本）。响应还带 <code>urls</code>/<code>paths</code>，凑齐客户端 <code>ServerInfo</code> schema 声明的字段。<strong>首页右下角就渲染这两项</strong>（见 <a href="client-patches.html">client-patches.md</a> 的第五处补丁）。<strong>验证法</strong>：<code>antex serve 41999</code> 后 <code>curl -s localhost:41999/api/health</code>，与 <code>ante --version</code> 对照</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>@</code> 文件补全</strong> —— 垫片<strong>自己读文件系统</strong>（Ante 无文件 API）：<code>/api/fs/list</code> 列目录、<code>/api/fs/find</code> 递归搜索（跳过 <code>.git</code>/<code>node_modules</code>，深度≤6、limit≤50）。实测敲 <code>@</code> 列出家目录、输入 <code>main.rs</code> 命中真文件</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/rename</code></strong> —— <code>PATCH /api/session/{id}</code>，body 里三个键只有 <code>title</code> 是 Ante 真有对应的：对<strong>当前那条</strong>会话发 Ante 的 <code>SessionUpdate{title}</code>（真标题——Ante 自己的前端也看得见，resume 也带回来）；别的会话 Ante 没有「改那一条」的 op（只有 <code>StartSession</code> 时定目录、<code>UpdateSession</code> 改当前），<strong>不为改名去 resume</strong>（那条路会把整份历史重放灌进正在看的会话），于是改名只落<strong>垫片自己的 <code>title.txt</code></strong>。会话列表与选择器读的正是它：<code>derived_title()</code> = <code>title.txt</code> → <code>meta.json</code> 的 <code>first_user_message</code> → 日志首条 <code>UserInput</code>。<strong>不写 <code>meta.json</code></strong>——Ante 会整份重写它，而且它本来就没有 title 字段（实读一份：id/provider/model/enable_auto_memory/dir/first_user_message/message_count/usage/duration/started_time）。Ante 那边报来的 title（<code>Evt::SessionStart</code>/<code>SessionUpdated</code>，含别的前端改的）会镜像进 <code>title.txt</code>，两边不打架；改名收尾发 <code>session.renamed</code>。<strong>验证法</strong>：<code>antex serve PORT</code> → 建会话 → <code>curl -X PATCH localhost:PORT/api/session/&lt;id&gt; -H 'content-type: application/json' -d '{"title":"改名了"}'</code> 应回 <strong>204</strong>；<code>GET /api/session</code> 里那条 title 变成「改名了」；再 <code>-d '{"title":""}'</code> 清掉，标题回到首条消息；改当前会话时 <code>ANTE_SHIM_TRACE</code> 里应出现 <code>Op::UpdateSession</code> 与 Ante 回的 <code>SessionUpdated</code>。<strong>回退</strong>：删掉 <code>~/.ante/sessions/&lt;存档&gt;/title.txt</code> 就回到派生标题（Ante 的文件一个没动）。<strong>标题里的控制字符</strong>（换行/制表/C0/C1）在落 <code>title.txt</code>、<code>entry["title"]</code> 与 <code>session.renamed</code> 之前由 <code>clean_title()</code> 换成空格——窗口标题要走 OSC，客户端原生控制只收可打印文本，漏一个换行就能把整个 TUI 崩掉（2026-11-14，见 <a href="pitfalls.html">pitfalls.md</a>）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/copy</code>、<code>/export</code></strong> —— <code>GET /api/experimental/session/{id}/export</code> → <code>{data:{info, messages}}</code>：<code>messages</code> 就是「记录回读」那份重放（同一个 <code>replay_session</code>，客户端 <code>formatSessionTranscript</code> 直接吃得下），<code>info</code> 复用会话信息但 <strong><code>time.created</code> 必须是数字</strong>（字符串会让客户端抛 RangeError）。<code>sanitize</code> 查询参数<strong>有意忽略</strong>：载荷是 Ante 的日志原文，垫片不改写路径。<strong>验证法</strong>：<code>curl localhost:PORT/api/experimental/session/&lt;id&gt;/export</code> 应拿到非空 <code>data.messages</code>，与同一条的 <code>/message</code> 逐条相等</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/stats</code></strong> —— <code>GET /api/experimental/session/stats</code>，数字全部来自 Ante 自己写的 <code>meta.json</code>：<code>sessions</code>、<code>tokens</code>（input/output/cache read/cache write；Ante 不单列 reasoning，所以那一项是 0）、<code>activity</code>（按会话开始那天的<strong>本地</strong>日期，客户端日历按天分桶）、<code>models</code>（按 provider+model 分组）、<code>streak</code>（<code>activity</code> 里最长连续天）。两处是近似/派生，写明：<code>prompts</code> 数 <code>events.jsonl</code> 里 <code>UserInput</code> 出现次数（meta 里没有这个数），<code>steps</code> = Σ<code>message_count</code>（一次模型调用 ≈ 一条助手消息）。<strong>Ante 没写的报 0，不猜</strong>：协议里没有报价 ⇒ <code>cost: 0</code>；子代理只是父回合里一次 <code>Agent</code> 调用 ⇒ <code>subagents: 0</code>；工具明细 <code>{mode:"none"}</code>（客户端会传 <code>tools</code> 查询参数，垫片不做那几种模式）。只统计<strong>Ante 写过 meta 的会话</strong>，且先按 <code>from</code> 过滤再读日志（客户端一次要一年，读 159MB 日志不划算）。<strong>验证法</strong>：<code>curl 'localhost:PORT/api/experimental/session/stats?from=0'</code>，与 <code>ls ~/.ante/sessions | wc -l</code>、任取一条 <code>meta.json</code> 的 usage 对照；把 <code>from</code> 设成未来应回全 0 且 <code>activity: []</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/skills</code></strong> —— <code>GET /api/skill</code> 优先回 <strong>Ante 播报的清单</strong>（<code>SessionInfo.skills</code>，随 <code>SessionStart</code>/<code>SessionUpdated</code> 来）——那才是真能调用的集合（含项目域与 <code>no_skills</code>）；首轮提示词之前 Ante 还没播报，退到<strong>磁盘扫描</strong>兜底（<code>~/.ante/skills</code>、<code>~/.ante/.system/skills</code>、<code>&lt;cwd&gt;/.ante/skills</code>，取 <code>&lt;name&gt;/SKILL.md</code> 的 frontmatter）。客户端只用 <code>id</code>/<code>name</code>/<code>description</code>、选中插入 <code>@&lt;name&gt;</code>，而技能清单本来就在 Ante 的 system prompt 里，所以 <code>Op::UserInput</code> 纯文本就够、不用额外传参。<strong>验证法</strong>：<code>curl localhost:PORT/api/skill</code> 应列出本机真技能（<code>repo-workflow</code>、<code>writing-docs</code> 等，各带 description）；进 TUI 敲 <code>/skills</code> 应弹选择框、选中后输入框出现 <code>@名字 </code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>会话内 <code>/cd</code>：明确报错而非静默</strong> —— Ante 的目录在 <code>StartSession</code> 时由 <code>SessionRequest.cwd</code> 定死，<code>SessionUpdate</code> 里没有目录字段，<code>~/Projects/ante</code> 全仓也没有换目录的 op。原先这条路由落通用 fallback（200 + 空 data），客户端把它显示成 <code>UnexpectedStatus: 200</code>（<code>POST /api/session/{id}/move</code> 的 schema 要 204）；现在回 <strong>400 + 人话</strong>（「Ante 的会话目录在建会话时就定死了…要换目录请开一条新会话」），TUI 放进 toast。<strong>没做「按新目录重开会话」的退化</strong>：历史留在旧会话、列表里多一条，代价比收益大（只在 README 待定里留着）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>次要事件</strong> —— <code>session.step.streamed</code>（每个 step 一次，<code>ensure_streamed!</code>）、<code>session.renamed</code>（新会话首条消息定标题；<code>/rename</code> 与 Ante 自己报来的改名也发这条）、<code>session.model.selected</code>（切模型，带 <code>previous</code>，读旧值在覆写之前）。<code>instructions.updated</code> 不适用（Ante 无此概念）</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>待办（<code>▼ Todo</code>）</strong> —— 2026-11-02 补上，两处缺一不可：</p>
+<ul>
+<li><strong><code>StartSession.include_tools</code> 要 <code>TodoWrite</code></strong>。Ante 0.3 的默认工具集是 Bash/Read/Write/Edit/Glob/Grep/WebFetch/Agent/AskUser，<strong>没有 TodoWrite</strong>——不显式要的话模型会直接回「我没有这个工具」（<code>ante serve --stdio</code> 直连、<code>include_tools:["TodoWrite"]</code> 后同一条提示词就能 <code>ToolStart{tool_name:"TodoWrite"}</code>，已实测）。而 <strong><code>SessionUpdate</code> 与 <code>ResumeSession</code> 都不带工具集参数</strong>，所以只有新建会话这条路能带上：<strong>升级前就开着的旧会话要重开才有待办</strong>。</li>
+<li><strong>工具名要转成 <code>todowrite</code></strong>。客户端不调接口取待办：<code>util/todo.ts</code> 的 <code>sessionTodos()</code> 从消息里找<strong>最后一次</strong> <code>todowrite</code> 调用、解析 <code>state.input.todos</code>，而且是<strong>精确字符串匹配</strong>（<code>item.name === "todowrite"</code>）。垫片原先保留 Ante 原名，于是侧栏整块不画、转录里那次调用只画成通用 key/value 块。Ante 的 <code>todos</code> 字段本来就是 <code>{content, status}</code> 形状，<code>parseTodos()</code> 直接吃得下（多出来的 <code>activeForm</code> 被忽略）。</li>
+<li><strong>只显示最后一次</strong>：Ante 的 <code>TodoWrite</code> 是全量覆盖语义，与客户端「取最新一条」的假设一致，不会丢状态。</li>
+<li><strong>验证法</strong>：<code>tui_drive.py --cmd "~/.local/bin/antex PORT" --send '6:用 TodoWrite 建一个三步计划，只完成第一步\r'</code>，侧栏应出 <code>▼ Todo</code> 带 <code>[•]</code> 进行中 / <code>[ ]</code> 待办；<code>cargo test tools_the_client_draws_get_its_name</code> 钉住改名。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/compact</code> 压缩</strong> —— <code>POST …/compact</code> → Ante 的 <strong><code>Op::Compact</code></strong>（真压缩，不是假动作）。<strong>Ante 不用 <code>CompactStart/CompactEnd</code> 报进度</strong>（那只在真做了缩减时才发），日常走 <strong><code>InfoBlockStart</code>/<code>InfoBlockAppend</code>（id 以 <code>compact</code> 开头）</strong> → 映射成 <code>compaction.started/delta/ended</code>；另补 <strong>inbox 握手</strong>（<code>enqueued</code>+<code>delivered</code>），否则客户端把队列项一直挂在底部不落正文。实测：Ante 回「Context is already within budget; nothing to compact.」，UI 出 <code>Compaction</code> 块</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>客户端实际调用的接口全覆盖</strong> —— 对照一次完整使用过程收集到的 <strong>32 条请求</strong>，补齐了原先漏掉的 9 个：<code>/api/form</code>、<code>/api/shell</code>（GET+POST）、<code>/api/reference</code>、<code>/api/integration</code>、<code>/api/project</code>（<strong>裸数组</strong>，同 <code>/api/config</code>）、<code>/api/mcp/resource</code>（<code>{resources,templates}</code>）、<code>/api/vcs/base</code>（<code>data: null</code>）、<code>/api/vcs/diff</code>、<code>/api/experimental/session/{id}/terminal</code>（<code>{data}</code>）。Ante 没有这些数据，<strong>但形状严格照 schema</strong>——原先落到通用 fallback，它多带一个 <code>info</code> 字段，恰好违反这些路由的 <code>additionalProperties:false</code>，客户端会把整个响应校验掉、面板<strong>静默为空</strong></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>Herdr 上报</strong> —— 跑在 herdr pane 里时由<strong>垫片自己</strong>把 pane 状态（<code>idle</code>/<code>working</code>/<code>blocked</code>）与 Ante 会话 id 写成 <strong>OSC 7501</strong>（herdr-core 唯一的通道；老 <code>herdr pane report-agent</code> 在 herdr-app 的 <code>wZ:p1</code> pane id 下全部静默失败），压过 herdr 内置的「把客户端认成 opencode」的检测。见 <a href="pitfalls.html">pitfalls.md</a> 的「Herdr 集成」</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>贴图（图片附件）</strong> —— 客户端把粘贴的图作为 <code>data:</code> URL 放进 prompt body 的 <code>files</code>，而 <strong>Ante 协议里没有图像字段</strong>（<code>Op::UserInput(String)</code>，只有文本）。垫片走 Ante 自己认的那条路：<strong>把图落盘到 Ante 的 paste 缓存（<code>$TMPDIR/ante-paste-cache/</code>）并在文本末尾追加 <code>@路径</code></strong>——Ante 的 TUI 和它的 ACP 前端都是这么送图的。细节与坑：</p>
+<ul>
+<li><strong>必须压</strong>：Ante 对超过约 240KB base64（≈170KB 原文件）的图是<strong>丢弃</strong>（给模型一句「图太大」），不缩放；实测 2400×1600/118KB 能读、2000×1400/15.5MB 读不到。垫片自带阶梯压缩（<code>src/attachments.rs</code>，<code>image</code> crate：长边压到 ≤1568，PNG 源优先 PNG、照片走 JPEG 质量阶梯），目标 ≤160KB，达标即停。</li>
+<li><strong>回显</strong>：客户端自己不带图（源码注释写明 file 内容由 server 加载），所以垫片把压好的图塞回 <code>files</code>（<code>{data, mime, source:{type:"inline"}, name}</code>）——<code>payload.files</code> 给 inbox、message 对象的 <code>files</code> 给转录区。<strong>没开 TUI 的图片预览开关时，转录区只显示一个 <code>file &lt;名字&gt;</code> 标签</strong>。</li>
+<li><strong><code>Evt::UserInput</code> 的回显会变长</strong>：Ante 会把提及展开（提到某目录时加一段 <code>&lt;folder-structure&gt;</code>），所以「消息送达没」的比对不能拿用户原文比——垫片另存「实际发给 Ante 的那份文本」（<code>Store::sent</code>，按 inbox id），比对时先剥掉展开段。</li>
+<li><strong><code>file://</code> 附件</strong>（<code>@</code> 补全带上的文件）<strong>不加提及</strong>：客户端文本里本来就有 <code>@路径</code>，Ante 自己会读；只回显。</li>
+<li><strong>历史回放</strong>：Ante 日志里存的是带提及的文本，回放时把垫片自己暂存的提及（文件名前缀 <code>antex-</code>）反解回附件，并把提及与展开段从正文里去掉；缓存文件已被清掉就保留提及原文（对应 Ante 自己的「附件过期」语义）。名字里的时间戳在前（<code>antex-&lt;纳秒&gt;-&lt;pid&gt;-&lt;原名&gt;.&lt;ext&gt;</code>），所以原名的数字后缀不会被当成时间戳吃掉。</li>
+<li><strong>本机开关</strong>：<code>~/.config/opencode/cli.json</code> 里 <code>session.image_preview</code>（转录区）与 <code>prompt.image_preview</code>（输入框上方）默认都是 off——本机已开；终端要支持 kitty 图形协议（本机 Ghostty 支持）。⚠ <strong>这份文件会被客户端整份重写</strong>：在配置对话框里改任何一项，它按内存里的配置写回文件，<strong>不在内存里的键就跟着没了</strong>；而<strong>读不到文件 = 空配置</strong>（不是「回落到默认」，是什么都没有），于是两个不想要的默认同时回来——预览 off、<strong><code>tabs.mode</code> 缺失 ⇒ <code>resolve()</code> 判成 <code>auto</code> ⇒ 标签栏开</strong>（<code>tui/config/index.tsx</code>；A/B：<code>off</code> 无标签栏、<code>on</code> 时顶栏出现会话名 + <code>+</code>）。<strong>症状与判据</strong>：转录区只剩一个 <code>file &lt;名字&gt;</code> 标签、输入框上方空着 ⇒ 先看这份文件里那几个键在不在，<strong>不要去查垫片的回显</strong>（回显一直是好的）。</li>
+<li><strong>垫片兜底（<code>.6</code> 起钉三层）</strong>：一体化模式启动客户端前，读客户端那份 <code>cli.json</code>——<code>OPENCODE_CONFIG_DIR</code> <strong>就是配置目录本身</strong>（客户端把它直接当 <code>Global.Path.config</code>），<code>$XDG_CONFIG_HOME</code>、<code>$HOME/.config</code> 两个 fallback 才是它的父目录——把文件没说的键补进 <code>OPENCODE_CLI_CONFIG_CONTENT</code>（客户端把这份内容<strong>深合并、覆盖在文件之上</strong>，见 <code>cli/src/config/config.ts</code> 的 <code>merge(file, env)</code>），所以改写/丢失文件都翻不了盘；文件里<strong>写了</strong>某个键（哪怕 <code>false</code>/<code>"on"</code>）或用户自己设了这个变量，垫片对该键不插手。补的是三样：<code>tabs.mode:"off"</code>、两处 <code>image_preview:true</code>、以及「做不了的命令」那七个 <code>keybinds</code> 置 <code>"none"</code>；<code>plugins</code> 走<strong>并集</strong>——数组在合并里是整体替换，所以要把文件原有条目（如 <code>./herdr-opencode</code>）搬过来再补 <code>-opencode.*</code>。手动连的客户端收不到注入，<code>antex serve</code> 的提示会把这条前缀原样打出来。</li>
+<li><strong>附件被丢时不再静默（<code>.6</code> 起）</strong>：<code>data:</code> 附件超过 20MB、base64 解不开、或类型 Ante 读不了时，垫片会把「附件没有发出去：&lt;原因&gt;」写进<strong>交给 Ante 的那份文本</strong>（模型不会当自己看过图），并在屏幕上弹一张 <code>omarchy-osd</code> 卡片（同剪贴板补丁那套；非 Omarchy 上就是没卡片，只剩日志）。<strong>别指望客户端显示原因</strong>：非 2xx 只有状态码能到客户端（<code>client/src/promise/generated/client.ts</code> 把正文丢了），而客户端可能用本地乐观副本盖掉服务端改写的正文——所以给人看的那条走卡片。</li>
+<li><strong>请求体上限（<code>.6</code> 起）</strong>：客户端把<strong>原始</strong>图当 <code>data:</code> URL 塞进 prompt body，屏幕截图转成 base64 轻易到几 MB，而 axum <code>Json</code> 抽取器<strong>默认只收 2MB</strong>，超了回 <code>413 Payload Too Large</code>（<code>Failed to buffer the request body</code>）——客户端只报发送失败，垫片日志一行都没有，看着像随机（小图能过）。垫片把上限抬到 <strong>32MB</strong>（<code>src/main.rs</code> 的 <code>MAX_REQUEST_BYTES</code> + <code>DefaultBodyLimit</code>），解析之后再交给压缩阶梯。<strong>验法</strong>：<code>antex serve PORT</code> → 建会话 → <code>POST …/prompt</code> 带一个 3MB 左右的 <code>data:</code> URL（<code>delivery:"queue"</code> 就不会真的交给 Ante），应回 200 而不是 413。</li>
+<li><strong>验证法</strong>：<code>cargo test</code>（8 项：压缩达标、提及转义、回显形状、日志反解、未知类型丢弃）；端到端 —— <code>antex serve PORT</code> → <code>POST /api/session</code> 建会话 → <code>POST …/prompt</code> 带上 <code>files:[{uri:"data:image/jpeg;base64,…", name:…}]</code> → <code>~/.ante/sessions/&lt;新目录&gt;/events.jsonl</code> 里 <code>UserInput</code> 应带 <code>@…/ante-paste-cache/antex-…</code>，<code>AgentMessage</code> 应能复述图里的字（实测 510KB 的图压到 152KB 后模型仍读出「SHRINK-7」）</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>事件流（SSE）</strong> —— <code>{id, type, created, data}</code> 帧，首帧 <code>server.connected</code></p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>断线重连（Ante 掉了自己爬起来）</strong> —— 原来 <code>spawn_ante</code> 里事件流一断只写一行日志：<code>ops</code> 留着旧句柄、<code>health</code> 照答 <code>healthy: true</code>、之后的每条 prompt 静默丢弃。现在拆成「连接 / 泵事件 / 重连循环」三块：</p>
+<ul>
+<li><strong>状态</strong>：<code>Link::{Connecting,Up,Down{reason,since,attempt}}</code> 进 <code>/api/health</code>；转录里「后端没了」那行按 <code>OFFLINE_NOTICE_FLOOR = 20s</code> 节流（<code>notice_due()</code> 取槽，两个调用方不会各发一条）。</li>
+<li><strong>退避</strong>：<code>reconnect_delay()</code> 首次 1s（多数情况是主机刚被人重启），封顶 30s；连接<strong>活过 <code>LINK_HEALTHY = 5s</code></strong> 才把失败计数清零，否则「一启动就死」的后端会被永久按 1s 重试。断线时 <code>forget_link_state()</code> 清掉「它驱动的会话 / 重放判定 / 挂着的审批 / 在跑的回合」——留下的会被当成新连接的事实。</li>
+<li><strong>排队不丢</strong>：断线期间提交的 prompt 不进 Ante，也不丢，留在 <code>Store::pending</code>（客户端看到的是那段 <code>session.step.failed</code> + 排队标记）；重连后 <code>flush_after_reconnect()</code> 先切回那条会话、再交队列；顺手把界面上那行 spinner 收掉。</li>
+<li><strong>回合进行中掉线是特例</strong>：Ante <strong>只在 <code>TurnEnd</code> 写 <code>meta.json</code>/<code>dialog.json</code></strong>，所以回合没跑完就被杀的会话在盘上<strong>只有 <code>events.jsonl</code></strong>——目录在、<code>ResumeSession</code> 却回 <code>Failed to resume session: No such file or directory (os error 2)</code>。垫片原判据 <code>stored_session()</code> 只看目录存不存在，于是排队的消息被投进这条打不开的会话，Ante 回 <code>session not initialized</code>，<strong>消息就没了</strong>。现在：<code>resumable_archive_of()</code> <strong>先把缺的那份存档补出来</strong>（见下条「存档修复」），补得出来就照常 <code>ResumeSession</code>，接着原会话聊；只有日志里一条提示都没有、补不出来时才走「新开一条」并把排队消息带走。<code>Replay::Unresumed</code>（Ante 仍拒绝，或等不到它自己那个 turn）时把已递出去的消息<strong>退回队列</strong>并在转录里说明——否则一次静默的上下文断档，用户只会看到「回复忽略了上文」。</li>
+<li><strong>验证法</strong>（不必进 TUI，端口别用 41999——那是本机 TUI 占的）：<code>antex serve PORT</code>（带 <code>ANTE_SHIM_TRACE=/tmp/trace.log</code> 更好）→ <code>POST /api/session</code> → prompt 一条<strong>至少跑 8 秒</strong>的（例如让它跑 <code>sleep 8</code>）→ 3 秒后 <code>kill $(pgrep -P &lt;shim pid&gt; -f 'ante serve --stdio')</code> → 掉线期间再 prompt 一条 → 期望日志：<code>事件流结束；1s 后重连（第 1 次）</code>、<code>未连接…排进队列等重连</code>、<code>已连接，开始转发事件</code>、<code>排队消息 … 交给 Ante</code>、<code>…已被 Ante 收下</code>、<code>…送达（模型开始读）</code>，SSE 里出现对应行的 <code>session.execution.succeeded</code>。<strong>回合之间</strong>掉线（第一条跑完再 kill）应仍走 <code>切到旧会话 …（ResumeSession）</code>，上下文接着上——两条都要跑，只测一条会把另一边测坏。</li>
+<li><strong>存档修复（<code>src/repair.rs</code>）</strong>：Ante 只在 <code>TurnEnd</code> 写 <code>meta.json</code> 与 <code>dialog.json</code>，于是<strong>首回合被杀</strong>的会话盘上只剩 <code>events.jsonl</code>，<code>ResumeSession</code> 回 <code>Failed to resume session: No such file or directory (os error 2)</code>。隔离 <code>ANTE_HOME</code> 实测 Ante 0.3 的判据：<code>meta.json</code> 缺 → 拒（<code>dialog.json</code> 在不在都一样）；<code>dialog.json</code> 缺 → 拒（<code>meta.json</code> 在不在都一样）；两份都在 → 恢复，<code>marks</code>/<code>system</code>/<code>told_environment</code> 缺了也不影响。所以判据从「有 <code>meta.json</code> 才算存档」改成「<strong>能补出缺的那份</strong>就能恢复」：只缺摘要就补 <code>meta.json</code> 并原样保留 Ante 自己的 <code>dialog.json</code>（那是模型真看到的上下文，比重建的忠实）；两份都缺才按日志重建（<code>UserInput</code>→User/Text、<code>Thinking</code>/<code>AgentMessage</code>/<code>ToolStart</code>→Model 的 Parts、<code>ToolEnd</code>→User 的 ToolResult，<code>status: exited\nexit_code: N\n\nstdout:\n…</code> 与 Ante 自己写的一致）。<strong>两个坑</strong>：① <code>dir</code>/<code>provider</code>/<code>model</code> 日志里根本没有（被杀存档的第一行就是 <code>UserInput</code>，没有 <code>SessionStart</code>），写成空串会让 Ante 回 <code>Failed to resume session: session cwd does not exist: </code>——必须由调用方用本会话当前的值兜底；② 重建的 <code>dialog.json</code> <strong>不写 <code>marks</code></strong>——它的 <code>len</code> 是 Ante 自己消息列表中的位置，日志推不出来，写错会让 <code>/undo</code> 截在错的地方，不写只是那一轮不能回溯。<strong>验证法</strong>：<code>cargo test repair</code>；端到端则用隔离 <code>ANTE_HOME</code> 跑一条长命令（<code>sleep 30</code>）→ 中途 <code>kill -9</code> 掉 <code>ante</code>（按 <code>/proc/&lt;pid&gt;/environ</code> 匹配，别用 <code>pkill -f</code>，匹配串会把执行它的 shell 一起杀掉）→ 确认存档只剩 <code>events.jsonl</code> → <code>antex serve PORT</code> → <code>POST /api/session/&lt;id&gt;/prompt</code>（正文放在顶层 <code>text</code> 字段）→ 日志出现 <code>从 events.jsonl 重建 …</code> 与 <code>切到旧会话 …（ResumeSession）</code>、<code>dialog.json</code>/<code>meta.json</code> 出现、<strong>同一个会话 id</strong> 里多出问答，且模型能答上崩溃前那条命令的细节。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>!</code> 命令（composer 里 <code>!cmd</code>）</strong> —— 客户端把 composer 切到 shell 模式后发 <code>POST /api/session/{id}/shell</code>，垫片翻成 Ante 的 <code>Op::ShellInput</code>。</p>
+<ul>
+<li><strong>契约（实测 0.2.14）</strong>：<code>ShellInput(String)</code> 进，<code>Evt::ShellOutput{command, stdout, stderr, exit_code}</code> 出，<strong>一问一答</strong>，没有中间进度；<code>exit_code</code> 是 <code>Option&lt;i32&gt;</code>（被信号杀掉时为空）。<strong>输出也落盘</strong>：<code>events.jsonl</code> 里会有一条 <code>ShellOutput</code>，<code>replay_session</code> 把它折成一条 <code>type: "shell"</code> 的行（不属于任何 step，因为它不对应模型调用），所以会话重新打开时那段 <code>!cmd</code> 还在。<code>parent</code> 字段就是发它的 op id —— 这是唯一能把答案对回请求的东西。</li>
+<li><strong>HTTP 是同步的，这是对的</strong>：客户端的 transport 注释写明「The HTTP response is the completion signal」，它靠 <code>session.shell.started/ended</code> 画行、靠这条请求结束收尾。所以垫片<strong>阻塞等</strong>（上限 600 秒），拿到 <code>ShellOutput</code> 才回 204。别改成「立刻 202 + 异步补事件」——那会让客户端以为命令瞬间完成。</li>
+<li><strong>id 对回</strong>：<code>ShellInput</code> 不带 session，答案只带 <code>parent</code>。所以垫片发 op 前把自己的 op id 连同 <code>{sessionID, shellID}</code> 存进 <code>Ante::shell_waits</code>，pump 收到 <code>ShellOutput</code> 时按 <code>parent</code> 取走并发布两条事件；shellID 用 <code>sh_&lt;op 的 ULID&gt;</code>（客户端 shell id 的前缀是 <code>sh_</code>）。</li>
+<li><strong>必须先 <code>active</code></strong>：pump 对<strong>任何</strong>事件都要先能判定「这条属于哪条会话」，<code>active</code> 为空时在 match 之前就 <code>continue</code> 了 —— 所以路由在发 op 前要像提示词那样设一次 <code>active</code>，否则命令跑了、<code>ShellOutput</code> 也回来了，事件却一条不发（症状：HTTP 204、屏上什么都没有）。</li>
+<li><strong>重放守卫要认得自己那一份</strong>：切会话要先 <code>attach_session</code>，它会武装重放守卫（等这个连接的 <code>TurnStart</code> 才解除），而 shell 不会产生 <code>TurnStart</code>。于是「切过去再 <code>!cmd</code>」的输出会被当成重放吞掉。判据是 <code>shell_waits</code> 里有没有它：<strong>在等的那一份放行，其余仍是重放</strong>（历史里的 <code>ShellOutput</code> 确实该丢，客户端已从 <code>/message</code> 画过）。</li>
+<li><strong>回合进行中拒绝</strong>（409 + 文案）：Ante 一次只驱动一个回合，<code>ShellInput</code> 塞进运行中的回合虽然协议不拦，但它的事件会和回合的交错，TUI 上的 <code>$ cmd</code> 行会插进回答中间。</li>
+<li><strong><code>Shell.Info</code> 的假字段</strong>：客户端要 <code>file</code>/<code>pid</code>/<code>cwd</code>/<code>shell</code>，Ante 一个都不给。<code>file</code> 填 <code>shell:&lt;id&gt;</code>（只是给界面显示，客户端不会去读它——输出已经随事件到了）；<code>cwd</code> 填 <code>default_directory()</code>（Ante 实际在自己的 cwd 里跑，这是垫片能看到的最接近的值）；<code>shell</code> 填 <code>sh</code>。</li>
+<li><strong>验证法（数据面）</strong>：<code>antex serve PORT</code> → <code>POST /api/session</code> → <code>POST …/shell -d '{"command":"echo hi; echo oops &gt;&amp;2; exit 3"}'</code> 应在零点几秒内回 <strong>204</strong>，<code>ANTE_SHIM_TRACE</code> 里先后出现 <code>PUB session.shell.started</code> 与 <code>session.shell.ended</code>，后者的 <code>output.output</code> 是 <code>"hi\noops\n"</code>、<code>shell.exit</code> 是 3；再用事件里的 <code>shell.id</code> 打 <code>GET /api/shell/{id}/output</code> 与 <code>GET /api/shell/{id}</code>，应分别答那一页输出与那条 Info。<strong>另一条必须单独验</strong>：先给别的会话发提示词把连接切走，再 <code>!cmd</code> —— 这条走的是「切会话 + 重放守卫」那段，最容易漏（漏了就是 204 但无事件）。<strong>忙碌</strong>：<code>POST …/prompt</code> 一条长回答后立刻 <code>POST …/shell</code>，应回 409。</li>
+<li><strong>验证法（画面）</strong>：<code>tui_drive.py</code> 进会话发 <code>9:!echo hi</code> + <code>10:\r</code>（<code>!</code> 是 composer 的 shell 模式前缀，不是斜杠命令），屏上应出 <code>$ echo hi</code> 与 <code>hi</code>；<code>!printf bad; exit 7</code> 应多一行 <code>Command exited with code 7</code>。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>回溯（<code>/undo</code>、<code>/redo</code>）</strong> —— 客户端的两步 revert 接在 Ante 的 <code>Op::RewindSession</code> 上。</p>
+<ul>
+<li><strong>契约（实测 0.2.14）</strong>：<code>RewindSession{to}</code> 的 <code>to</code> 是 <strong>turn id</strong>，也就是提交那条输入的 <strong>op id</strong>（<code>Evt::TurnStart</code> 报的就是它）；成功回 <code>Evt::SessionRewound{to}</code>，忙/不可恢复回 <code>Evt::Error</code>。<strong>它会真的改 Ante 的盘</strong>：<code>events.jsonl</code> 被截断到边界之前、<code>meta.json</code> 的 <code>message_count</code>/<code>usage</code> 清零——不是前端遮一层。之后的对话从边界继续，同一个会话 id 不变。<code>CompactStart</code> 或换过 provider 之后的老 turn 不保证能回溯，Ante 会明着拒。</li>
+<li><strong>两步语义</strong>：客户端 <code>/undo</code> 只 <code>stage</code>（记边界），真正的截断发生在<strong>下一次提交</strong>时的 <code>commit</code>。所以 stage 只登记、不发 op，commit 才发；<code>/redo</code> 是 <code>DELETE …/revert</code>，因为 stage 只是垫片自己的账，清掉即可。</li>
+<li><strong>id 翻译是这层唯一的真难点</strong>：客户端用 message id 指边界，Ante 要 turn id，两者毫无结构关系。映射在发 prompt 时埋（<code>note_turning</code>：op id → 客户端 message id），由 <code>TurnStart</code> 认领（<code>take_pending_turn</code>）。<strong>键必须是 archive id</strong>：会话列表里的 id 是 Ante 的存档名，而建会话时用的是客户端 id，<code>TurnStart</code> 又早于 <code>SessionStart</code>（那时才拿到存档名）——所以 <code>remember_archive</code> 里把整张表重键过去，并两个名字都查。</li>
+<li><strong><code>/wait</code> 不能少</strong>：<code>/undo</code> 先 <code>interrupt</code> 再 <code>POST /experimental/session/{id}/wait</code>，然后才 stage；垫片没有这条路由时它落进通用 fallback，虽不报错但语义缺失。现在按自己的 busy 标志轮询（上限 20s）——Ante 拒绝在回合进行中回溯。</li>
+<li><strong>三条事件</strong>：<code>session.revert.staged</code>（画“N messages will be reverted“并隐藏那些行）、<code>session.revert.cleared</code>（撤掉）、<code>session.revert.committed</code>（真截断后切行）；<strong>都必须带 <code>location</code> 之外的正确 sessionID</strong>，且 staged 只对已知会话生效，所以 <code>session_get</code> 也要回报 <code>revert</code>——否则重开 TUI 后 <code>/redo</code> 不知道有东西可撤。</li>
+<li><strong>客户端一处补丁</strong>（<code>packages/client/src/solid/data.ts</code> 的 <code>session.revert.committed</code>）：上游按 <code>item.id &gt;= event.data.to</code> <strong>字符串比较</strong>切行，而 Ante 的 id 有两种形态（<code>msg_&lt;hex 时间戳&gt;</code> 给用户、<code>msg_&lt;turn id&gt;_&lt;step&gt;</code> 给助手），<code>'op…' &gt; '0…'</code>，于是每个助手行都大于每个用户行，切点会落在第一条回复上、把后面的提问全留下。改成按边界行的<strong>位置</strong>切。<strong>别去改 id 格式</strong>：<code>msg_&lt;turn&gt;_&lt;step&gt;</code> 同时被反查与重放共用，动它会把已存的会话搞断。</li>
+<li><strong>验证法（数据面，不必进 TUI）</strong>：<code>antex serve PORT</code> → <code>POST /api/session</code> → 发两轮 prompt（<code>delivery</code> 用 <code>steer</code>，<code>queue</code> 只是入队）→ <code>POST …/revert/stage -d '{"messageID":"msg_f2"}'</code> 应 200 且 <code>GET /api/session/{id}</code> 出现 <code>revert</code> → <code>DELETE …/revert</code> 后 <code>revert</code> 变 null → 再 stage + <code>POST …/revert/commit</code> 应 204，随后 <code>GET …/message</code> 只剩第一轮。失败分支：stage 一个没发过的 message id 应 400 并说明“只能回溯本会话发出的提示“。</li>
+<li><strong>验证法（画面）</strong>：<code>tui_drive.py</code> 进会话发 <code>9:/undo</code> + <code>10:\r</code>，屏上应出 <code>1 message reverted</code> 与 <code>or /redo to restore</code>；<code>/redo</code> 后两轮都在。<strong>注意每次 <code>tui_drive.py</code> 都是新进程</strong>，而 staged 状态只在垫片进程内存里——同一条命令里 undo 完再 redo 才连贯，分两次跑要靠 <code>session_get</code> 回报的 <code>revert</code>（已实现）。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>MCP 服务器（<code>/mcps</code>、侧栏 <code>▼ MCP</code>）</strong> —— Ante 0.2.12 起自己连 MCP（stdio 子进程或 Streamable HTTP），并把它连到的<strong>服务器与工具</strong>报出来；垫片不再打桩，而是把这层翻译给客户端。</p>
+<ul>
+<li><strong>契约（实测 0.2.14，<code>ante serve --stdio</code> 直连）</strong>：会话启动即发 <code>Evt::SessionStart</code>，紧跟一条 <code>ExtensionRefreshed</code>（<code>mcp_servers</code> 为空，因为热身才刚开始）；热身结束后<strong>第二条</strong> <code>ExtensionRefreshed</code> 带真数据——<code>McpServerInfo{name, command, args, url, tools[]}</code>，<code>tools[]</code> 是 <code>McpToolInfo{name, qualified_name, description, parameters[]}</code>，<code>qualified_name</code> 形如 <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>（模型侧就是靠这个名字调用的）。远程服务器的 <code>command</code> 为空、<code>url</code> 有值（0.2.12 起加的字段）。<strong>失败不上线</strong>：连不上的服务器仍然出现，但 <code>tools</code> 为空，失败原文只进 <code>InfoBlockAppend</code>（<code>MCP server 'x' failed: …</code>，与 <code>Ante</code> 自己的热身提示同一块）。</li>
+<li><strong>映射</strong>：<code>mcp_server_info()</code> 把 <code>tools</code> 非空判成 <code>connected</code>、空判成 <code>failed</code>（带一句 <code>error</code>）。<strong>没有 <code>disabled</code> / <code>needs_auth</code></strong>：Ante 既没有运行时开关也没有按服务器登录，写成这两种会让面板长出一个后端做不到的动作。列表状态存在 <code>Ante::mcp</code>（<code>remember_mcp</code> / <code>announced_mcp</code>），<code>SessionStart</code> 时清空、每条 <code>ExtensionRefreshed</code> <strong>整份替换</strong>（Ante 每次给的是全集，不是增量）。</li>
+<li><strong>刷新靠事件</strong>：每条 <code>ExtensionRefreshed</code> 里的每个服务器发一条 <strong><code>mcp.status.changed</code></strong>，走 <strong><code>publish_located()</code></strong>——客户端的处理在 <code>if (!event.location) return</code> 那道门后面（<code>packages/client/src/solid/data.ts</code> 的 <code>case "mcp.status.changed"</code>），不带 <code>location</code> 就会被读进来又静默丢掉，面板永不刷新。客户端收到后 <code>invalidate</code> + <code>sync</code> 拉一次 <code>/api/mcp</code>。</li>
+<li><strong><code>GET /api/mcp</code></strong> 答 <code>envelope(mcp[])</code>（客户端 schema：<code>{location, data: Mcp.Server[]}</code>，<code>Mcp.Server</code> 只有 <code>name</code> + <code>status</code>）。<strong>首轮提示词之前是空的</strong>：Ante 侧的会话要等第一个 <code>UserInput</code> 才 <code>StartSession</code>，热身也才开工——<code>POST /api/session</code> 建出来的只是垫片这边的记录。</li>
+<li><strong>启停一律明说做不了</strong>：<code>PUT</code>/<code>DELETE /api/experimental/mcp/{server}</code> 与 <code>…/{server}/connect</code>、<code>…/disconnect</code> 全落到 <code>mcp_runtime_unsupported</code>，回 <strong>400</strong> + <code>{server, message}</code>（客户端对这四个路由声明了 400，<code>declared()</code> 会把 <code>message</code> 塞进 <code>toast.error</code>）。<strong>别回 200 空</strong>：那样对话框会显示「disconnect 成功」而状态一动不动。Ante 的 <code>Op</code> 里确实没有任何启停 MCP 的指令，服务器固定来自 <code>settings.json</code>、每会话连一次。</li>
+<li><strong>验证法（数据面，不必进 TUI）</strong>：<code>ante serve --stdio</code> 直连最干净——用隔离的 <code>ANTE_HOME</code> 写一份带 <code>mcp_servers</code> 的 <code>settings.json</code>，发一条 <code>{"op":{"StartSession":{}}}</code>（<strong>op id 必须是 <code>op_&lt;ULID&gt;</code></strong>，纯 ULID 或缺前缀都回 <code>Invalid OpMsg JSON</code>），14 秒左右应看到第二条 <code>ExtensionRefreshed</code> 带 <code>tools</code>；把 <code>command</code> 改成不存在的路径，则 <code>mcp_servers</code> 里那条 <code>tools</code> 为空、<code>InfoBlockAppend</code> 里写明 <code>failed to spawn</code>。垫片侧：<code>antex serve PORT</code> → <code>POST /api/session</code> → prompt 一条（<strong><code>delivery</code> 不能是 <code>queue</code></strong>，那只是入队不发给 Ante）→ 约 8 秒后 <code>curl /api/mcp</code> 应列出服务器。</li>
+<li><strong>验证法（画面）</strong>：<code>tui_drive.py</code> 进会话后发 <code>10:/mcps</code> + <code>11:\r</code>，屏上应出现 <code>MCP servers</code> 标题、搜索行、<code>&lt;name&gt;  Connected ✓</code> 与 <code>disconnect space</code>；再发 <code>15: </code>（space）应弹 toast，正文就是上面那句 <code>message</code>——<strong><code>--after</code> 给 1.5 秒</strong>，toast 默认 5 秒就撤，等 20 秒只会看到一张干净的对话框。侧栏卡片在列表非空时自动出现，空列表时它整块不画（上游行为）。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>侧栏额度面板</strong> —— 文本由垫片拼（<code>src/quota.rs</code>），客户端只画（<code>tui/src/feature-plugins/sidebar/quota.tsx</code> + <code>plugin/builtins.ts</code> 注册）。四家各自的接口：<code>api.deepseek.com/user/balance</code>、<code>api.commandcode.ai/alpha/billing/credits</code>（没有 M 窗口时再问 <code>…/alpha/billing/subscriptions</code>，按 <code>planId</code> 查额度表再换算百分比）、<code>chatgpt.com/backend-api/wham/usage</code>（<code>rate_limit.primary_window</code> / <code>secondary_window</code> 的 <code>used_percent</code> + <code>reset_at</code>，账号 id 从 access token 的 <code>chatgpt_account_id</code> 取）、<code>opencode.ai/zen/go/v1/usage</code>。</p>
+<ul>
+<li><strong>实现在一张表里</strong>：<code>PROVIDERS</code>（<code>src/quota.rs</code>）一行一家 —— <code>id</code>（Ante catalog 的供应商 id）、<code>env_keys</code>、表头、取数函数。面板照着表走，<strong>不在表里的供应商不会出现</strong>（每家都是专用额度接口，写死也变不出数）；加一家＝加一行 + 写一个取数函数。取数函数收自己那行的 <code>env_keys</code>，所以「拿哪些名字找凭据」只有一处 —— 表说配过、取数却说没配，是这张表要消掉的对不上。</li>
+<li><strong>没登记就隐藏</strong>：<code>Provider::ready</code> 认两种「配过」——Ante 认的凭据（<code>integrations::credentialed_ids</code>，与选模型那份列表同一把尺子）或本行另列的 <code>env_keys</code>（catalog 之外的凭据，如 <code>OPENCODE_CONSOLE_TOKEN</code>）。没凭据的整块不出现，也不为它打上游。<strong>另有一层：订阅不可用（HTTP 401/403、<code>no Go subscription</code>、Command Code 的 <code>data:null</code> 或非 <code>active</code>/<code>trialing</code> 状态）也收起整块</strong>，原因记日志；<code>Unavailable</code> 只留给真故障（断网/超时/5xx/响应看不懂），否则接口坏了会被误读成「这家没了」。</li>
+<li><strong>注意 <code>credentialed_ids</code> 与 <code>connected_providers</code> 的区别</strong>：后者有一条例外——「Ante 当前配置的 provider 无条件算连接」，那是给模型选择器用的（composer 开头的 pair 不能消失）。额度面板不能用它：凭据删了还显示，等于报一个不存在的订阅。两条规则共用 <code>has_credentials</code>。</li>
+<li><strong>契约</strong>：<code>POST /api/rpc/antex.quota/panel</code>，body <code>{input:{sessionID}}</code> → <code>{output:{data:{lines:[…],active,updatedAt}}}</code>。客户端的侧栏把 <code>[名字]</code> 开头的行加粗（与上游插件的约定一致，所以面板读起来像它的）。别的 id / 方法回 <code>{type:"rpc.unavailable", message}</code>，客户端就知道是「这个位置没注册 RPC」。</li>
+<li><strong>缓存</strong>：按 provider 存整块，成功 5 分钟、失败 60 秒——5 分钟对齐上游插件的 <code>minIntervalMs</code> 默认值，失败短缓存是因为这些接口都算敏感，失败还去重试只会更快被限流。收起来的块也缓存（<code>None</code>，60 秒），免得每次刷新都去打一个已知不可用的接口。会话 token 行读 Ante 自己的 <code>sessions/&lt;id&gt;/meta.json</code>（<code>input/output_tokens</code>），没有就整行不出现。</li>
+<li><strong>排版是 36 列</strong>（上游插件的侧栏宽度）：百分比行 = 名字 27 + 倒计时 7，第二行 = 进度条 25 + <code>NN% used</code> 9；值行 = 名字 <strong>25</strong> + 值 9（<strong>别照抄百分比行的 27</strong>：27+2+9=38 会被客户端切掉值的尾巴，本机就是这么先错了一版）。用掉 0% 的窗口不显示倒计时（与上游一致）。</li>
+<li><strong>验证法</strong>（数据面，不必进 TUI）：<code>set -a; . ~/.zshenv; set +a</code>（四家的 key 在 <code>~/.zshenv</code>）后 <code>./target/release/antex serve 41997</code>（<strong>别用 41999</strong>，那是本机 TUI 占的；撞上时垫片直接退出，测的其实是旧进程），再 <code>curl -s -X POST -H 'content-type: application/json' -d '{"input":{"sessionID":"ses_…"}}' http://127.0.0.1:41997/api/rpc/antex.quota/panel | python3 -m json.tool</code>，逐行量宽度应 ≤36。<strong>验「隐藏」要反向测</strong>：把某家的 key 从 <code>auth/api_keys.json</code> 移走再问一次，那块应整块消失（<code>active</code> 少 1）——只验「有 key 时显示」测不出闸门。</li>
+<li><strong>验证法</strong>（画面）：<code>uv run --with pyte script/tui_drive.py --cmd "cd $HOME &amp;&amp; exec ~/.local/bin/antex-tui --server http://127.0.0.1:41997 $HOME" --send $'3:\x18l' --send $'6:\r' --after 30 --cols 150 --rows 46</code>（<code>ctrl+x</code> <code>l</code> 开会话列表、回车进最新一条），侧栏应出现 <code>▼ Quota</code> 与四块内容。</li>
+<li><strong>OpenCode Go 的实情（2026-10-14 实测）</strong>：<code>/zen/go/v1/usage</code> 对没有 Go 订阅的 key 回 <code>403 EntitlementError</code>；连 Go 模型调用都回 <code>403 … An active OpenCode Go subscription is required to use Go models</code>（<code>deepseek-v4-flash</code> / <code>glm-5.2</code> / <code>minimax-m3</code> 都一样，且推理请求必须带 <code>x-opencode-session</code> 头，否则是另一条 <code>MissingSessionID</code>）。所以这一行现在<strong>整块收起</strong>（见上面「没登记就隐藏」）而不是假装有窗口，原因记进日志。真要看 5h/周/月窗口得走 console（<code>opencode.ai/console/api/go/status</code>，<code>access.meters.{fiveHour,week,month}</code>），那需要 console 会话令牌：垫片认 <code>OPENCODE_CONSOLE_TOKEN</code>（+ 可选 <code>OPENCODE_CONSOLE_ORG_ID</code>）环境变量，给了就走 console、没给才退回 key。</li>
+</ul>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>断线时的终端还原</strong> —— 一体化模式下垫片被杀，客户端会变成孤儿继续霸占 tty：屏上停着 <code>Connection lost · Reconnecting to the server automatically.</code> 覆盖层，用户敲的字全被 TUI 吃掉（实测 <code>echo AFTER-KILL-OK</code> 变成 <code>Connection lost</code> 那行里的碎片），而 tty 留在 <strong>raw mode</strong>（<code>ICANON</code>/<code>ECHO</code>/<code>ISIG</code>/<code>IEXTEN</code> 全关）——<code>ISIG</code> 关着时 <strong>Ctrl+C 连信号都不产生</strong>，人也出不去。</p>
+<ul>
+<li><strong>两种死法、两道闸</strong>（<code>src/terminal.rs</code>）：
+<ul>
+<li><strong>垫片被信号杀死</strong>（<code>kill</code>、宿主收终端）：垫片自己 <code>forward_death_signals</code> 收到 <code>TERM</code>/<code>INT</code>/<code>HUP</code>/<code>QUIT</code> 就转成 <code>SIGTERM</code> 发给客户端，客户端走它自己的清理路径完整还原（实测 termios 四项全回 <code>true</code>，<code>?1049l</code>/<code>?1000l</code>/<code>?2004l</code>/<code>?2031l</code> 齐）。<strong>不用改客户端、不用重编它。</strong></li>
+<li><strong>垫片被不可捕获地杀死</strong>（<code>SIGKILL</code>、OOM）：没人能跑代码转发，只能靠内核——Linux 上拉起客户端时 <code>prctl(PR_SET_PDEATHSIG, SIGTERM)</code>，父线程一没内核就替我们发信号。<strong><code>PR_SET_PDEATHSIG</code> 只有 Linux 有</strong>（<code>libc</code> 里它落在 linux_like 段，macOS 编不过），所以那半边用 <code>#[cfg(target_os = "linux")]</code> 门着；<strong>macOS 这条仍然开着</strong>（<code>SIGKILL</code> 会留孤儿），catchable 的那种由转发覆盖——这是平台事实，不是没写完。</li>
+<li><strong>客户端先死</strong>（SIGKILL、OOM）：没人替它把模式放回去，于是垫片在<strong>启动客户端之前</strong>存一份 termios，退出时无条件 <code>tcsetattr</code> 还原（干净退出时是空操作）。</li>
+</ul>
+</li>
+<li><strong>spawn 必须在主线程</strong>：<code>PDEATHSIG</code> 在<strong>发起调用的那条线程</strong>退出时触发，从短命线程里 spawn 会立刻把 TUI 杀掉——所以 <code>command.spawn()</code> 在主线程，等待交给 <code>spawn_blocking</code>。</li>
+<li><strong>超时只在转发之后才计</strong>：TUI 正常要跑几个钟头，所以等待客户端的默认状态是<strong>无限</strong>；只有真转过信号之后才给它 5 秒，卡死的客户端不该连带把垫片和 tty 扣住。</li>
+<li><strong><code>pre_exec</code> 里那两件事不能省</strong>：设完 <code>PDEATHSIG</code> 还要查 <code>getppid() == 1</code>——父进程若死在 fork 与 exec 之间，信号已经发过了，再 exec 出来就是一个没人管的 TUI，此时应让 spawn 失败。</li>
+<li><strong>为什么不在垫片侧自己进/出 raw mode</strong>：那是客户端的职责，垫片插手会跟它对打；这里只做「它死了我兜底」。</li>
+<li><strong>验证法（判据是 shell 能不能用，不是屏幕长什么样）</strong>：<code>script/tui_drive.py</code> 那套不够用（它按 pid 收尾），要跑真实 shell —— PTY 里 <code>exec zsh -f -i</code>，敲 <code>antex PORT &amp; echo $! &gt; /tmp/s.pid; fg</code>，进 TUI 后<strong>分别</strong> <code>kill -9</code>（内核那条）和 <code>kill -TERM</code>（转发那条）<code>$(cat /tmp/s.pid)</code>，再敲 <code>echo OK</code>：<strong>两种情况都应立刻拿回 zsh 提示符并正常执行</strong>。修前同法必失败（留在 <code>Connection lost</code> 覆盖层、输入被吃、<code>ps</code> 里留一条 <code>antex-tui --server http://127.0.0.1:PORT</code> 孤儿）；<strong>另加一条回归线</strong>：什么都不杀、让 TUI 空转 45 秒，垫片与客户端必须都还在（验「等待没有误加超时」）。<code>cargo test</code> 里 <code>a_child_takes_sigterm_when_its_spawning_thread_ends</code>（内核那半）与 <code>a_signal_aimed_at_us_is_forwarded_to_the_client</code>（转发那半）各钉一边。<strong>收尾只按 pid 杀</strong>——<code>pkill -f 'antex-tui --server'</code> 会把用户正在用的客户端一起杀掉（实测过两次）。</li>
+<li><strong><code>serve</code> 模式不受影响</strong>：不接管终端、不 spawn 客户端，<code>Terminal::capture()</code> 在没有 tty 时是空对象。</li>
+</ul>
+</li>
+</ul>
+<h3 id="未完成项的验证法"><a class="header" href="#未完成项的验证法">未完成项的验证法</a></h3>
+<p><strong>不在这张表里了</strong>：遗弃项不用验（Ante 没有这个概念），待定项不用验（没做就是没做）。判断某个入口该不该留在界面上，看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的「状态」清单，再用 <a href="client-patches.html">client-patches.md</a> 的验收法复核一次即可。</p>
+<p><strong>待定现在只剩三条，都在 README 的「待定与遗弃」里</strong>：真多标签（要先证 Ante 能并发驱动多会话）、<code>/fork</code>（op 齐了、界面还没接）、会话内 <code>/cd</code> 的退化方案（<code>/cd</code> 本身已经会明确报错）。</p>
+<p><strong>待办（Todo）2026-11-02 从「没做」转正</strong>，见上面实现清单那条——它原先被误判成只差改名，实际还要在 <code>StartSession</code> 里要工具。</p>
+<h2 id="审批"><a class="header" href="#审批">审批</a></h2>
+<p>Ante 暂停时（<code>TurnPause{Approval}</code>）垫片发 <code>permission.asked</code>，TUI 弹窗；用户在 TUI 里选
+<code>once</code> / <code>always</code> / <code>reject</code>，垫片经 <code>POST /api/session/{id}/permission/{requestID}/reply</code> 收回，
+转成 Ante 的 <code>Accept</code> / <code>AcceptAlways</code> / <code>Deny</code> 发 <code>ApprovalResponse</code>。</p>
+<p>Ante 的权限模式由环境变量决定：<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>（默认 <code>auto</code>）。
+要测审批弹窗用 <code>strict</code>——<code>auto</code> 下多数命令被判定为「可证明安全」直接放行。</p>
+<h2 id="遥测"><a class="header" href="#遥测">遥测</a></h2>
+<p><strong>antex 已禁止遥测：自身没有埋点，且强制关闭所有 Ante 子进程的 OTLP 导出。</strong></p>
+<p>所有 <code>ante</code> 子进程都显式带 <code>ANTE_TELEMETRY=off</code>，不依赖调用环境：</p>
+<ul>
+<li><code>ante serve --stdio</code>：<code>connect_ante()</code> 的 <code>ConnectOptions.env</code>（<code>src/main.rs</code>）。</li>
+<li><code>ante catalog</code>、<code>ante auth list|add|rm|login</code>：<code>src/integrations.rs</code>。</li>
+<li><code>ante usage</code>：<code>src/quota.rs</code>。</li>
+<li><code>ante --version</code> 与版本探测：<code>src/main.rs</code>。</li>
+</ul>
+<p>自编 opencode TUI 的 OTLP 只在 <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> 存在时启用；antex 不设该变量。</p>
+<p><strong>验法</strong>：<code>ANTE_BIN</code> 指向一个把 <code>$ANTE_TELEMETRY</code> 记进文件的假 <code>ante</code>，父进程故意设
+<code>ANTE_TELEMETRY=on</code>，启动 <code>antex serve PORT</code> 后请求 <code>/api/model</code> 与 <code>/api/integration</code>；假 <code>ante</code>
+每次调用都必须是 <code>off</code>。<code>cargo test</code> 不覆盖子进程环境，必须用这条假二进制验。</p>
+<h2 id="验收与排错开关"><a class="header" href="#验收与排错开关">验收与排错开关</a></h2>
+<ul>
+<li><strong>改完垫片必须重启进程</strong>：<code>target/release/antex</code> 是产物，旧进程不会自更新——改动不上线，看着像「没修好」。</li>
+<li><strong>别按端口杀 antex</strong>：一体化模式端口被占会<strong>自动顺延</strong>，所以 <code>fuser -k &lt;port&gt;/tcp</code> 很可能杀掉的是<strong>另一个正在用</strong>的 antex（症状：那个正在用的界面走到断线态、转录里多一行 <code>Connection lost</code> 说明；终端本身现在由 <code>src/terminal.rs</code> 兜底，不会再留一屏裸 SGR）。要停就按 PID、或先 <code>ss -ltnp | grep antex</code> 认清是谁。</li>
+<li><strong>肉眼验收要加 <code>--print-logs --log-level debug</code></strong>——客户端抛异常只弹一个小 toast，正文里什么都不显示，「没反应」多半是它。</li>
+<li><strong>TUI 自动化验收用 PTY + pyte 探针</strong>：<code>script/tui_drive.py</code> 驱动客户端——<code>--send '18:文本\r'</code> 按<strong>绝对秒数</strong>发键（<code>\r</code> 提交、<code>\n</code> 换行、<code>\e</code> 转义），<code>--after</code> 是最后一次发键后再等多久，<code>--dump</code> 把最终屏文本写文件（不写就只打印；屏上空白行会被滤掉）。<strong>本机没装 tmux</strong>；<code>uv</code> 已装（本机那条 <code>shot-home.py</code> / <code>tui_drive.py</code> 直接 <code>uv run --with pyte …</code> 就能跑）——不想用 uv 时另起一次性 venv：<code>python3 -m venv /tmp/tuivenv &amp;&amp; /tmp/tuivenv/bin/pip install -i https://pypi.tuna.tsinghua.edu.cn/simple pyte</code>，再用 <code>/tmp/tuivenv/bin/python script/tui_drive.py …</code>。表单渲染、<code>AskUser</code> 作答、首页版本号都是这么验的。</li>
+<li><strong>接口级验证不必进 TUI</strong>：<code>antex serve PORT</code> 后直接 <code>curl</code>，逐条对着「实现清单」的验证法做。</li>
+<li><strong>重新出首页截图</strong>（README 顶部那张）：<code>uv run --with pyte script/shot-home.py --cmd "./target/release/antex 41994" --out docs/home.png</code>（<code>uv</code> 已装，直接跑；不用 uv 就走上条的一次性 venv：<code>/tmp/tuivenv/bin/python</code>）。<strong>用 <code>env -i … ANTE_HOME=&lt;空目录&gt;</code> 起一个干净环境</strong>：垫片按「有凭证」筛模型列表，环境里带着 <code>DEEPSEEK_API_KEY</code> 之类就画上模型名，而这张图只该有 <code>Auto</code>（完整命令见 README 那条 caption）。它跑 PTY、用 pyte 把屏幕（含 24 位色）还原出来，再交给 ImageMagick 的 Pango 渲染；字体取 ghostty 的 <code>GoogleSansCode Nerd Font Mono</code>，底色取 <code>ghostty +show-config</code>（TUI 把页面底色留给终端，硬编码就会跟真实观感对不上）。<strong>方块字要贴死</strong>：<code>-interline-spacing</code> 默认 <code>-4</code>（负值收掉行缝），否则 logo 会出现横纹。<strong>另一个坑</strong>：pyte 的 24 位色是<strong>不带 <code>#</code> 的裸十六进制</strong>（<code>ffffff</code>），当成颜色名解析会全部落空、整张图退化成单色——看着像「主题没生效」，其实是解析写错了。</li>
+<li>垫片自己的开关：<code>ANTE_SHIM_TRACE=&lt;文件&gt;</code>（记 Ante 事件全文 + 垫片发布的事件）、<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>、<code>SHIM_SKIP_EVENTS=</code>、<code>SHIM_TOOL_EVENTS=</code>。</li>
+</ul>
+<h2 id="下一步"><a class="header" href="#下一步">下一步</a></h2>
+<p><strong>这里只放手上的活与开放问题；功能缺口（空框）看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单。</strong></p>
+<p><strong>思考档位（<code>/variants</code>）</strong></p>
+<ul>
+<li><strong>两端是同一样东西</strong>：opencode 的 <code>/variants</code>（别名 <code>/thinking</code>、<code>/effort</code>）就是「模型的推理档位」选择器，对应 Ante 的 <code>Effort</code>（<code>min</code> <code>low</code> <code>medium</code> <code>high</code> <code>xhigh</code> <code>max</code>，<code>ante-protocol-shape</code> 的 <code>Effort</code>，serde 名即这些 token）。档位名两边逐字相同，不需要改名映射。</li>
+<li><strong>列表来自 <code>/api/model</code> 的 <code>variants</code></strong>：客户端在模型信息里读 <code>variants[].id</code> 填对话框（<code>component/dialog-variant.tsx</code>）。每项只需 <code>{id}</code>。梯子由 <code>model_ladder()</code> 决定：catalog 写了 <code>supported_efforts</code> 就照它；<strong>没写则给全 6 档</strong>（Ante 会回落到 provider 内建 profile，那份垫片读不到，请求不支持的档位时 Ante 向下取整，不会报错）；<code>supported_efforts: []</code> 是「该模型不吃 effort」，一个都不给。未知档位名会被过滤掉。</li>
+<li><strong>两条落地路径</strong>（都在 <code>src/main.rs</code>）：
+<ul>
+<li><strong>切档位 / 切模型</strong>：客户端 <code>POST /api/session/{id}/model</code>，body <code>{model:{id,providerID,variant}}</code> —— 那个 <code>variant</code> 就是档位。垫片把它经 <code>effort_for_variant()</code> 转成 <code>Effort</code>，塞进 <code>SessionUpdate.model.effort</code>。</li>
+<li><strong>新会话首个回合</strong>：客户端建会话时就带 <code>variant</code>，但那时<strong>还没有 live 会话</strong>，<code>SessionUpdate</code> 发不出去 —— 首回合的档位只能靠 <code>StartSession</code> 的 <code>SessionRequest.effort</code> 带（<code>attach_session</code> 的 <code>None</code> 分支读 <code>store.ante.effort</code>）。<strong>漏了这条，新会话的第一轮一定跑默认档位</strong>。</li>
+</ul>
+</li>
+<li><strong>Ante 回报的才是真的</strong>：<code>Evt::SessionUpdated</code> 带回<strong>已解析</strong>的 <code>model.effort</code>（provider 支持不了就取整，例如 <code>max</code> → <code>xhigh</code>）。垫片用它覆盖请求值，并同步进 <code>store.sessions</code> 里那份副本——否则 <code>GET /session/{id}</code> 会继续报用户请求的档位，和实际在跑的不一致。</li>
+<li><strong><code>default</code> 的语义</strong>：客户端的 <code>default</code> 项、缺键、空串、未知名，一律折算成「不设 effort」（<code>effort_for_variant</code> 返回 <code>None</code>），即沿用 catalog 默认，而不是把切换判失败。</li>
+<li><strong>验法</strong>：<code>cargo test</code>（<code>a_declared_effort_ladder_is_advertised_as_it_stands</code>、<code>a_model_that_takes_no_effort_advertises_nothing</code>、<code>an_undeclared_ladder_falls_back_to_the_full_sweep</code>、<code>variant_names_map_onto_antes_effort_levels</code>）；接口级 —— <code>antex serve PORT</code> → <code>curl localhost:PORT/api/model</code> 每个模型都应带 <code>variants</code>（没声明的给 6 档、声明 <code>[]</code> 的给空）→ <code>POST /api/session</code> 带 <code>{"model":{…,"variant":"max"}}</code> → prompt 一条（<strong>真回合，会花额度、落一条真会话，测完删掉那条目录</strong>）→ 看 <code>~/.ante/sessions/&lt;新目录&gt;/events.jsonl</code> 里 <code>SessionUpdated.model.effort</code>：它就是 Ante 实际跑的档位（实测该 provider 把 <code>max</code> 取整成 <code>xhigh</code>）。<strong>回退</strong>：不给 <code>variant</code> 即回到 catalog 默认档位，无需改代码。</li>
+<li><strong>调试提示</strong>：<code>log_line</code> 在 <code>serve</code> 模式输出到 <strong>stdout</strong>（重定向到你的日志文件），不是 <code>/tmp/antex.log</code> —— 那个文件只有 one-command 模式才写。</li>
+</ul>
+<p><strong>输出速率（<code>· N tok/s</code>）</strong></p>
+<ul>
+<li><strong>客户端的算式</strong>：<code>turnTokensPerSecond</code>（<code>packages/tui/src/routes/session/rows.ts</code>）＝ <code>Σ(step.tokens.output + step.tokens.reasoning) ÷ Σ(step.time.streamed − step.time.created)</code>（最后再 ×1000），逐个 <strong>assistant step</strong> 求和。渲染在每步的行尾（<code>routes/session/index.tsx</code>），由 <code>config.session.tps</code> 开关（默认开）。</li>
+<li><strong>硬门槛</strong>：<code>durations.length !== steps.length</code> 直接返回 undefined ⇒ <strong>一个 step 缺 <code>streamed</code>，整个回合的数字就没了</strong>。<code>output &lt;= 0 || duration &lt;= 0</code> 同理。</li>
+<li><strong>为什么原本不显示</strong>：<code>created</code> 是载荷字段（<code>session.step.started</code> 的 <code>started</code>），<code>streamed</code> 取事件信封时间（客户端把 <code>session.step.streamed</code> 的到达时刻写进 <code>time.streamed</code>，见 <code>core/src/session/message-updater.ts</code>）。垫片原来<strong>从未发过 <code>session.step.streamed</code></strong>，<code>started</code> 也取的内容时间戳（＝调用结束时刻）⇒ 差值恒 0。</li>
+<li><strong>Ante 的真实事件次序</strong>（实测 156 份 <code>events.jsonl</code> + 活 SSE）：一次调用是 <code>[Thinking] [AgentMessage] UsageUpdate [ToolStart … ToolEnd]</code> —— <strong><code>UsageUpdate</code> 落在该步工具调用之前</strong>；内容与 usage <strong>同毫秒</strong>到达（Delta 不落盘，只有 <code>session.reasoning.delta</code> 在活流里，189 条日志里 Delta 事件 0 条）。所以：
+<ul>
+<li><code>created</code> = <strong>派发锚点</strong>：回合开始（<code>TurnStart</code>），或上一步最后一个 <code>ToolEnd</code>（下一次调用的输入是它的返回值）。<code>streamed</code> = 该步自己的 <code>UsageUpdate</code> 到达时刻。</li>
+<li><strong>一个调用可能只请求工具、没有任何文字</strong>（<code>usage [tools…]</code>，无内容事件、无 step）⇒ usage 到达时先存 <code>pending_usage</code>，由随后 <code>ToolStart</code> 开的 step 领走。</li>
+<li><strong>子代理复用同一条流</strong>：它的 <code>UsageUpdate</code> 落在父 step 打开期间（<code>Agent</code> 工具在跑）且<strong>晚于</strong>父 step 自己的 usage ⇒ <strong>第一个 usage 获胜</strong>就安全。</li>
+<li><strong>一步可并行多个工具</strong> ⇒ 用 <code>open_tools</code> 计数，<strong>最后一个 <code>ToolEnd</code> 才收步</strong>。</li>
+</ul>
+</li>
+<li><strong>两条路各改一遍</strong>（<code>src/main.rs</code>）：活会话的 <code>pump_events</code>（<code>mark_streamed!</code> / <code>close_step!</code> 宏）与 <code>replay_session</code>（<code>events.jsonl</code> 重放，同一套规则）。失败行（<code>session.step.failed</code>，含 <code>publish_failure</code> 造的断线行）也是一条 assistant 行、也要标记；它<strong>不是模型调用</strong>，<code>created</code> 取它自己的时刻而不是旧锚点（否则一个 0 token 长耗时的 step 会拖低均值）。</li>
+<li><strong><code>tokens.reasoning</code> 写 <code>0</code> 是对的</strong>：Ante 的 <code>usage.output_tokens</code> <strong>已含思考 token</strong>（实测：<code>Thinking 100561 字</code> 那步 <code>output_tokens = 26113</code>，光思考估算 ≈25161；12 个样本的「思考+答案」估算与 <code>output</code> 比值中位 0.75）⇒ 分子写回真实 reasoning 会<strong>双倍计算</strong>。</li>
+<li><strong>验法</strong>：<code>cargo test</code>（<code>every_step_of_a_turn_gets_its_streamed_marker</code> 等四个测试直接用合成事件驱动 <code>pump_events</code>，读它发布到广播通道的产物；<code>run_pump</code> 会滤掉 <code>msg_offline*</code> 行——流一结束 shim 就报一次断线，那是另一回事）；接口级 <code>antex serve PORT</code> → 建会话 → prompt 一句 → <code>curl /api/session/&lt;id&gt;/message</code> 数每个 assistant 步的 <code>time.streamed</code> 与 <code>tokens</code>，再按上面的算式复算（实测一轮：155 tok / 4.51s ＝ <strong>34.4 tok/s</strong>）。<strong>注意</strong>：跑真回合要花额度、会落一条真会话，测完删掉那条目录。</li>
+<li><strong>不算实时</strong>：Ante 只在调用<strong>完成后</strong>才播报内容与 usage，所以思考期/工具期都没有数字，<code>· N tok/s</code> 是<strong>每步的事后均值</strong>，不是边跑边涨。</li>
+</ul>
+<p><strong><code>2026.10.15.3</code>（已出）：界面文案改英文 + 上游 opencode 2.0.29</strong></p>
+<ul>
+<li>
+<p><strong>规则</strong>：<strong>垫片喂进界面的字符串一律英文</strong>，只给人读的日志与终端输出保留中文（<code>/tmp/antex.log</code> 的 <code>ante: …</code>、<code>serve</code> 的启动横幅、CLI 参数错误）；<strong>启动自检双语</strong>（中文行 + <code>self-check:</code> 行，同义）。完整清单与判据见 <a href="client-patches.html">client-patches.md</a> 的「文案语言」。</p>
+</li>
+<li>
+<p><strong>为什么</strong>：这个 TUI 的壳、按钮、报错全是上游英文，中英混排看着像坏了一半；本机 locale 也是 <code>en_US.UTF-8</code>。</p>
+</li>
+<li>
+<p><strong>改了六处</strong>：① 额度面板（<code>src/quota.rs</code>：<code>Balance</code> / <code>Unavailable</code> / <code>no Go subscription</code> / <code>not signed in (/connect)</code>，以及全部取数失败原因）；② <code>/connect</code> 对话框（<code>src/integrations.rs</code>，含 <code>ante auth login antix</code> 那串错误、回调端口被占、令牌交换被拒）；③ 转录里垫片自己插的说明行（断线重连、会话打不开）；④ 会话接口的报错原文（<code>/cd</code> 的拒绝、删除会话三种失败、rename 的 400/404，客户端原样显示垫片的 message）；⑤ agents / 权限模式的描述（<code>agent_description()</code>，之前三条里两条中文）；⑥ 附件被丢时追加进消息的 <code>[attachment not sent: …]</code> + <code>omarchy-osd</code> 卡片、herdr pane 的 <code>Waiting for approval: …</code>。</p>
+</li>
+<li>
+<p><strong>日志侧一个字没动</strong>：那些 <code>ante: …</code> / <code>session: …</code> 是人读的排错线索，跟界面无关。</p>
+</li>
+<li>
+<p><strong>验法</strong>：<code>cargo test</code>（26 项；两处断言跟着文案改：<code>the_answer_reads_back_as_the_user_would_say_it</code>、<code>a_dropped_attachment_says_so_in_the_message</code>）；接口级 <code>antex serve PORT</code> 后 <code>curl /api/agent</code>（三条描述应全英文）、<code>POST /api/session/x/move</code>（英文 400）、<code>POST /api/rpc/antex.quota/panel</code>（标签英文、36 列排得下）、<code>POST /api/integration/anthropic-subscription/connect/oauth</code>（英文解释）；画面用 <code>script/tui_drive.py</code> 进一条会话看侧栏。<strong>注意</strong>：<code>/api/health</code> 的 <code>reason</code>（<code>not connected yet</code> / <code>connected</code> / 连接失败原文）也跟着改了——它虽然不进界面，但会出现在转录那条断线说明里。</p>
+</li>
+<li>
+<p><strong><code>2026.10.15.3</code> 出包与验收</strong>：CI run <a href="https://github.com/jianlongliu/antex-opentui/actions/runs/38614495302"><code>38614495302</code></a> 三个 job（<code>pkg</code> / <code>macos</code> / <code>release</code>）全绿，Release 上两个产物齐（Arch 包 67.6MB、macOS tar.gz 70.5MB）。<strong>验包不必解包安装</strong>：<code>tar --zstd -xOf &lt;包&gt; usr/bin/antex | grep -ac 'self-check:'</code> 应 &gt;0（本机 12）、<code>grep -ac '未取到'</code> 应为 0。本机 <code>pkexec pacman -U</code> 装上（装前把 <code>/usr/bin/{antex,antex-tui,opencode2}</code> 备份到 <code>~/.local/state/backups/usr/bin/*.bak-2026.10.15.3</code>），两条 <code>~/.local/bin</code> 软链指回 <code>/usr/bin/</code>；装完 <code>antex serve</code> 的自检是中英两行、<code>/api/rpc/antex.quota/panel</code> 回英文标签。</p>
+</li>
+</ul>
+<p><strong>上游同步（随 <code>2026.10.15.3</code> 出）：opencode 2.0.26 → 2.0.29</strong></p>
+<ul>
+<li><strong>上游换线了</strong>：我们原先跟的 <code>v2</code> 分支最后提交是 <strong>2026-10-10</strong>、版本停在 2.0.26；上游把 v2 线并回了默认分支（<code>dev</code>），之后按 <code>v2.0.x</code> 打 tag。这次 <code>git subtree pull</code> 拉的是 <strong>tag <code>v2.0.29</code></strong>（<code>@042d0832</code>，含我们那份 <code>4617210</code>）。<code>script/upgrade-upstream.sh</code> 的 ref 因此从写死的 <code>v2</code> 改成<strong>第一个参数、默认 <code>dev</code></strong>（想跟着某个已发布版本就传 tag），并顺带把「按 lock 装依赖」补成脚本里的一步（<code>bun install --frozen-lockfile</code>，上游 lock 常跟着变）。</li>
+<li><strong>协议面等于零改动</strong>：两份 <code>openapi.json</code> 逐操作对比（<strong>142 个操作，无增无删</strong>），唯一差异是 <code>GET /api/project</code> 多了一个可选 <code>archived</code> 查询参数——垫片对它答空数组、不理会筛选，所以<strong>垫片一行没改</strong>，也不必重编。</li>
+<li><strong>补丁全部自动合上、零冲突</strong>：清单里 12 处标志串逐条 grep 全在；唯一被两边同时碰到的是 <code>packages/client/src/solid/data.ts</code>（我们的「记录回读」两处 vs 上游新加的 <code>solid-data.test.ts</code>），diff 不重叠。（上一轮 2.0.13→2.0.26 冲突的是 <code>packages/cli/package.json</code> 里被构建脚本重排的 <code>@opencode-ai/pty</code>，这次没有。）</li>
+<li><strong>上游 2.0.28 新增的「更新后弹 release highlights」在垫片这里不触发</strong>：<code>/highlights</code> 命令只在 <code>app.highlights</code> 非空（只嵌进正式发布构建）且版本是纯 <code>x.y.z</code> 时注册，我们这份是 dev 构建 ⇒ 既不弹窗、命令也不出现在面板里，<strong>不必进黑名单</strong>。</li>
+<li><strong>验收（PTY + pyte，<code>script/tui_drive.py</code>）</strong>：① 首页 logo 与右下 <code>ante 0.2.11 · antex 2026-10-14</code>，首行无版本警告；② <code>/sessions</code> 列表正常，打开一条历史会话后整份转录按时间重建（走 <code>data.ts</code> 那处补丁）；③ 侧栏 <code>▼ Quota</code> 四家照常出数（DeepSeek 余额 / Command Code 5h·W·M / ChatGPT 未登录 / Go 无订阅）；④ 一轮真对话：投递 → 流式回复 → 右上 Context 计数 → 底部模型行都对。</li>
+<li><strong>出包前后的口径</strong>：确认改动那几天 <code>~/.local/bin/antex-tui</code> 临时指向仓库构建产物（开发态）；<code>2026.10.15.3</code> 出包装上后两条软链都指回 <code>/usr/bin/</code>，日常用的就是包里那份（客户端 2.0.29）。<strong>在跑的 antex 进程不换二进制，重启才生效。</strong></li>
+</ul>
+<p><strong><code>2026.10.15.2</code>（已出）：macOS 产物</strong></p>
+<ul>
+<li><strong>CI 加一个 <code>macos-latest</code> job</strong>，出 <code>antex-&lt;版本&gt;-macos-arm64.tar.gz</code>（<code>bin/{antex,antex-tui,opencode2}</code> + README）；同时把「挂 Release」从 Arch 那个 job 里拆出来成第三个 job（<code>needs: [pkg, macos]</code>）——两个平台各自 <code>upload-artifact</code>，最后一个 job 统一 <code>softprops/action-gh-release</code>，免得两个 job 在同一个 tag 上抢建 Release。</li>
+<li><strong>为什么必须跑在 macOS 上</strong>：垫片要 Apple SDK；客户端是 bun <code>--single</code>，脚本只给同平台出产物（<code>build.ts</code> 里 <code>item.os !== process.platform</code> 就跳过）。<strong>不需要本机那台 Mac mini</strong>——<code>macos-latest</code> 就是 arm64。</li>
+<li><strong>代码只有一处平台差别</strong>：<code>/connect</code> 打开浏览器（<code>src/integrations.rs</code> 的 <code>browser_opener()</code>，macOS 用 <code>open</code>）。其余无 Linux 专属：没有 <code>/proc</code>、没有 systemd；<code>omarchy-osd</code> 那处在 macOS 上找不到可执行文件就静默跳过；herdr 上报门控在 <code>HERDR_ENV=1</code>。</li>
+<li><strong>验法</strong>：CI 里两个 job 都绿 + Release 上两个产物都在（<code>gh release view v&lt;版本&gt; --json assets</code>）。<strong>2026.10.15.2 已在 Mac mini（macOS 27 / arm64）实测</strong>：解包后 <code>bin/{antex,antex-tui,opencode2}</code> 放进 <code>~/.local/bin</code>，<code>antex-tui --version</code> 正常（<code>opencode v0.0.0-detached-21</code>），<code>antex serve 45999</code> 起得来——自检那行是 <code>ante 0.2.11；antex 编译于 ante-sdk 0.2.10，同一版本系列</code>，<code>/api/health</code> 回 <code>ante.connected: true</code>，<code>POST /api/rpc/antex.quota/panel</code> 也照常应答。<strong>注意</strong>：那台机器上额度取数走不通（DeepSeek/Command Code 回「请求发不出去」，Go 没有 key），那是它的网络/凭据问题，不是产物问题——面板照样如实显示 <code>Unavailable</code>（当时那版还是中文标签）。</li>
+</ul>
+<p><strong><code>2026.10.15</code>（已出）：<code>/connect</code> + 侧栏额度面板</strong></p>
+<p><strong><code>/connect</code>（Ante 的供应商登录 + 模型列表改按「连得上的」喂）</strong></p>
+<ul>
+<li>垫片新增 <code>src/integrations.rs</code>（约 600 行）+ <code>main.rs</code> 里 11 条路由；依赖新增 <code>reqwest</code>（rustls，只为那一次令牌交换）与 <code>sha2</code>（PKCE）；客户端两处补丁（黑名单撤掉 <code>connect</code>、<code>INTEGRATION_PRIORITY</code> 补上 Ante 的 provider id 让登录项排进 Popular）。</li>
+<li><strong>凭证格式是实测出来的，不是猜的</strong>：把 <code>ANTIX_API_URL</code> 指到本地假 OAuth 服务器，让 <code>ante auth login antix</code> 把整套流程跑完，就看到了 Ante 自己写的 <code>auth/&lt;preset&gt;.json</code>——<code>client_id</code> / <code>token_issuer</code> / <code>token_request_encoding</code> / <code>id_token</code> / <code>access_token</code> / <code>refresh_token</code> / <code>expires_at</code> / <code>scopes</code> 八个字段、权限 600。文件名取<strong>预设名</strong>（<code>openai.json</code>，不是 <code>openai-subscription.json</code>）：往 scratch home 里分别放两个名字，<code>ante doctor</code> 认前者（4 → 5 authed）。</li>
+<li><strong>验法（接口级，不必进 TUI）</strong>：<code>antex serve PORT</code> 后 ① <code>curl …/api/integration</code> 看每条 integration 的 methods/connections；② <code>curl -X POST …/connect/key -d '{"key":"…"}'</code>（<strong>务必用 <code>ANTE_HOME=/tmp/…</code> 的实例</strong>，别往真凭证里灌测试 key）看 204 与文件权限；③ <code>DELETE …/api/credential/&lt;id&gt;</code> 看 <code>.bak</code> 与删后的 body；④ OAuth 全链路<strong>用假浏览器</strong>：起实例时把 <code>xdg-open</code> 换成一个 <code>exit 0</code> 的假脚本（<code>PATH=/tmp/noop:$PATH</code>），拿到 attempt 的 <code>url</code> 后自己 <code>curl</code> 回调口——错 state 应 404 且 attempt 仍 pending，<code>error=access_denied</code> 应 400 且失败信息就是 provider 的原文，真 state + 假 code 应 200 但状态落 <code>令牌交换被拒（HTTP 401 …）</code>，且<strong>盘上不该出现凭证文件</strong>。真登录只能由人点一次浏览器，见下。</li>
+<li><strong>别拿真凭证试</strong>：Ante 在 refresh 被拒（401）时会<strong>删掉</strong> <code>auth/&lt;preset&gt;.json</code>（日志 <code>deleting openai oauth credential: refresh token rejected by issuer</code>），所以手写的假凭证会被它自己清掉——这正是为什么测试要用 scratch home。</li>
+</ul>
+<p><strong>侧栏额度面板（<code>▼ Quota</code>）</strong></p>
+<ul>
+<li>
+<p><strong>为什么不装现成的 opencode 插件</strong>：<code>@slkiser/opencode-quota</code> 这类插件的取数半边跑在 opencode 自己的 server 进程里（<code>opencode.jsonc</code> 的 <code>plugin: […]</code> 由它加载），客户端那半边只通过<strong>服务端插件 RPC</strong> 取数。垫片换掉了那个 server、又不跑 JS，所以插件装上去一动不动；界面只能自己给——做法是<strong>垫片出数 + 自编客户端里一块内置插件画</strong>（<code>src/quota.rs</code> + <code>tui/src/feature-plugins/sidebar/quota.tsx</code>，注册在 <code>plugin/builtins.ts</code>）。</p>
+</li>
+<li>
+<p><strong>走 <code>rpc.call</code> 这条通路</strong>：客户端侧栏调 <code>POST /api/rpc/antex.quota/panel</code>（<code>{input:{sessionID}}</code> → <code>{output:{data:{lines,active,updatedAt}}}</code>）。生成式 client 里只有 <code>rpc.call</code> 是「任意 id + 任意方法」，客户端补丁因此不必改生成代码，垫片也不必自造 <code>/api/quota</code>。</p>
+</li>
+<li>
+<p><strong>四家取数与凭据</strong>：<code>api.deepseek.com/user/balance</code>、<code>api.commandcode.ai/alpha/billing/credits</code>（差 M 窗口时再问 <code>…/alpha/billing/subscriptions</code>，按 <code>planId</code> 查额度表换算百分比）、<code>chatgpt.com/backend-api/wham/usage</code>（<code>rate_limit.primary_window</code> / <code>secondary_window</code>；账号 id 取 access token 的 <code>chatgpt_account_id</code>，凭证用 <code>/connect</code> 落下的 <code>auth/openai.json</code>，过期现刷、<strong>不写回</strong>）、<code>opencode.ai/zen/go/v1/usage</code>。凭据顺序：环境变量 → <code>auth/api_keys.json</code>。缓存按 provider：成功 5 分钟、失败 60 秒。</p>
+</li>
+<li>
+<p><strong>排版按显示列，不按字符数</strong>：面板宽 36 列（侧栏 42 宽减 4 内边距再减 1 滚动条），CJK 与全角标点算两列——按 <code>chars().count()</code> 排会让中文标签多占两列、值被切尾（本机先错的就是这个，值行还额外多算 2 列）。面板文案现在是英文，但这套宽度计算留着：接口回的错误详情可能是任何语言。推进 TUI 会显示 <code>No quota data available</code> 而不是报错：那说明<strong>垫片那份二进制没有 <code>/api/rpc</code> 路由</strong>（老的 <code>/usr/bin/antex</code> 对未知路径回空信封），不是面板坏了。</p>
+</li>
+<li>
+<p><strong>验法</strong>：见 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「功能」那条与实现清单里的命令（<code>set -a; . ~/.zshenv; set +a</code> 后 <code>antex serve PORT</code> + <code>curl … /api/rpc/antex.quota/panel</code>；画面用 <code>script/tui_drive.py --send $'3:\x18l' --send $'6:\r'</code> 进会话看侧栏）。</p>
+</li>
+<li>
+<p><strong>Go 那条现状</strong>：<code>/zen/go/v1/usage</code> 对无 Go 订阅的 key 回 <code>403 EntitlementError</code>（也有 401 <code>api_key_expired</code> 这种，key 过期）；两种都归「订阅不可用」，面板整块收起、原因进日志；要看 5h/周/月窗口得走 console（<code>opencode.ai/console/api/go/status</code>），垫片认 <code>OPENCODE_CONSOLE_TOKEN</code>（+ 可选 <code>OPENCODE_CONSOLE_ORG_ID</code>）。</p>
+</li>
+<li>
+<p><strong>发版插曲（<code>tag v2026.10.14</code> 那次 CI 挂了）</strong>：<code>ld.lld: error: undefined symbol: ring_core_0_17_14__…</code>。根因是 makepkg 默认把 <code>-flto=auto</code> 塞进 CFLAGS，而本版新引入的 ring（<code>reqwest → rustls</code>）的汇编目标在 <code>lld + -Wl,--gc-sections</code> 下会丢符号——本机 <code>cargo build --release</code> 不带那份 CFLAGS，所以本地怎么试都编得过，只能在容器里复现。修法一行：<code>PKGBUILD</code> 的 <code>options</code> 加 <code>'!lto'</code>（在 archlinux 容器里实测；另两条已验证的绕法是 <code>-Clink-arg=-fuse-ld=bfd</code>、<code>-Clink-arg=-Wl,--no-gc-sections</code>）。<strong><code>v2026.10.14</code> 这个 tag 就作废了</strong>（CI 失败、也没产物），版本按规矩往前走到 <code>2026.10.15</code>；排查过程见 <a href="pitfalls.html">pitfalls.md</a>。验包：<code>tar --zstd -xOf &lt;包&gt; usr/bin/antex | grep -c antex.quota</code> 应 ≥1，<code>usr/bin/antex-tui</code> 里应能找到 <code>antex.sidebar.quota</code>。</p>
+</li>
+</ul>
+<p><strong><code>2026.10.23</code>（已出）：加 <code>--version</code> / <code>--help</code></strong></p>
+<ul>
+<li><strong><code>--version</code> 报三方版本</strong>：<code>backend</code> 现问 <code>ante --version</code>；<code>client</code> 先问客户端自己的 <code>--version</code>，遇到 <code>antex-tui</code> 那种 <code>opencode v0.0.0-makepkg-…</code> 的假串就回退到编进去的上游版本；<code>shim</code> 是 <code>pkgver · 构建日期 · ante-sdk</code>。后端与客户端都<strong>运行时 probe</strong>——它们能被 <code>$ANTE_BIN</code> / <code>$ANTEX_CLIENT</code> 换掉，写死就是撒谎；probe 不到只降级显示，不报错。</li>
+<li><strong>两个新编译期常量</strong>（<code>build.rs</code>）：<code>ANTEX_PKG_VERSION</code> 读 <code>PKGBUILD</code> 的 <code>pkgver</code>（与 <code>pacman -Q</code> 和 tag 对得上）、<code>ANTEX_CLIENT_VERSION</code> 读 <code>vendor/opencode/package.json</code>。构建日期 <code>ANTEX_VERSION</code> 保持独立——<strong>本地 <code>cargo build</code> 只动它，别拿它判断包版本</strong>。</li>
+<li><strong><code>--help</code> 全英文</strong>，并写明客户端子命令归客户端（<code>serve</code> / <code>service</code> / <code>upgrade</code> / <code>uninstall</code> 走的是官方 opencode，不是垫片）。错误参数 = 一行 <code>error: …</code> + 整份 help + <code>exit 2</code>，都走 stderr。</li>
+<li><strong><code>antex-tui --version</code> 的假串也治了</strong>：根因在上游 <code>packages/script/src/index.ts</code>——没给 <code>OPENCODE_VERSION</code>、channel 又不是 <code>latest</code> 时它自己拼 <code>0.0.0-&lt;channel&gt;-&lt;时间戳&gt;</code>。<code>script/build-tui.sh</code> 现在把 vendor 的版本喂进去，<strong>在下次重建客户端时生效</strong>；本版没重建，所以包里的 <code>antex-tui --version</code> 仍是旧串，<code>antex --version</code> 已经绕开它。</li>
+</ul>
+<p><strong><code>2026.11.02</code>（已出）：正式版，Herdr 改走 OSC 7501 转正</strong></p>
+<ul>
+<li><strong>Herdr 上报整条重写</strong>：原先 fork <code>herdr pane report-agent</code> 子进程（<code>--source</code>/<code>--agent</code>/<code>--seq</code>，3 秒超时、输出全丢），现在只往自己的 tty 写 <code>ESC ] 7501 ; app=Ante:state=&lt;状态&gt; BEL</code>。<strong>旧路在 herdr-app 下全是静默失败</strong>：它给的 <code>HERDR_PANE_ID</code> 形如 <code>w12:p1</code>，属它自己 core 的命名空间，独立 <code>herdr</code> 二进制不认，实测报 <code>pane … not found</code>。新路不依赖 pane id，也不起子进程，写 <code>/dev/tty</code> 而非 stdout（TUI 占着 stdout，写进去会糊屏）。</li>
+<li><strong>门控跟着简化</strong>：只看 <code>HERDR_ENV=1</code>（原先还要 <code>HERDR_PANE_ID</code> + <code>HERDR_BIN_PATH</code>）；<code>--seq</code> 那条“只增不减“的约束一起消失——7501 没有序号语义，后到覆盖先到。</li>
+<li><strong>字段值要洗控制字符</strong>：带换行的上报会被终端整条丢掉，丢掉的是状态本身，所以消息里的控制字符拍成空格再发。</li>
+<li><strong>真机验收</strong>（2026-11-02，herdr-core）：<code>hc run --bg antex</code> → <code>hc get &lt;t&gt;</code> 的 <code>status</code> 是 <code>{"app":"Ante","state":"idle"}</code>；发一条提示词变 <code>working</code>，回合结束回 <code>idle</code>（<code>turn</code> 从 0 涨到 1）。旧版垫片跑的 pane 仍显示 <code>opencode</code>，换新二进制重开即变 <code>Ante</code>。</li>
+<li>本次与上游合并：本地快进到 <code>2d0372e1</code>（opencode 2.0.29 → 2.2.5 等 15 个提交），无冲突；<code>cargo test</code> 69/69。</li>
+</ul>
+<p><strong><code>2026.11.02rc3</code>：子代理能看见在说什么；额度面板交给 Ante；README 重写</strong></p>
+<ul>
+<li><strong>子代理进度</strong>：Ante 一直推 <code>Evt::ToolUpdate</code>（<code>{tool_use_id, seq, message}</code>），垫片以前直接丢掉，于是子代理块只有一个转圈。现在转成 <code>session.tool.progress</code> 放进 <code>metadata.progress</code>，客户端 <code>Subagent</code> 块在标题下面多画一行。<strong>反直觉的一点：那行跑完也留着</strong>——第一版按 <code>isRunning()</code> 门控，快子代理在同一 tick 发完 <code>ToolUpdate</code> 和 <code>ToolEnd</code>，窗口比一帧还短，屏上永远看不到（实测三次）。标题的 ✓ 已经说明跑完了。</li>
+<li><strong>额度面板的 ChatGPT 行改用 <code>ante usage --json</code></strong>：以前自己打 <code>chatgpt.com/backend-api/wham/usage</code>，等于把 Ante 已经做的事又做一遍——token 刷新、<code>ChatGPT-Account-Id</code> 头、多账号挑法，每一处都可能漂开。净删 79 行。<strong>非零退出不等于没数据</strong>：Ante 有账号过期时退出码 1 但仍打印完整报告，所以 stdout 非空就照读。</li>
+<li><strong>README 重写</strong>：中英双语，按标准章节（安装/使用/更新/移除/编译/依赖/完成/待做/遗弃/致谢），补了原本缺的移除与更新。标题改 <code>ANTEX = ANTE + OPENTUI</code>。</li>
+<li><strong>Ante 0.3.2 起子代理有完整落盘</strong>：<code>sessions/&lt;父&gt;/subagents/&lt;suba_&gt;/events.jsonl</code> 是整段对话，<code>ToolEnd.result_json</code> 也带 <code>session_id</code>/<code>report</code>/<code>tool_use_count</code>/耗时/用量。客户端那套「子代理 = child session」的 UI 仍要等上游推完整事件流，但「跑完看完整过程」已经有数据基础了。</li>
+</ul>
+<p><strong><code>2026.11.20rc1</code>：Omarchy 切主题后 TUI 立即换色</strong></p>
+<ul>
+<li><strong>症状</strong>：切主题（Omarchy 同时换壁纸）后，助手回复的底色还是旧配色，关掉重开才正常。</li>
+<li><strong>根因</strong>：<code>theme.name=system</code> 时，颜色来自启动时探测的终端调色板。Omarchy 的 <code>omarchy-restart-opencode</code> 只给名为 <code>opencode</code> 的进程发 <code>SIGUSR2</code>；我们跑的是 <code>antex-tui</code>，信号打空。</li>
+<li><strong>修法</strong>：<code>antex</code> 启动时若检测到 <code>~/.local/share/omarchy</code>，就把 <code>script/omarchy/theme-set.d/90-antex-tui</code> 安装到 <code>~/.config/omarchy/hooks/theme-set.d/</code>（内容只有 <code>pkill -SIGUSR2 -x antex-tui</code>，权限 0755）。TUI 本来就有 <code>SIGUSR2</code> → 重新探测调色板的通路；安装失败只写日志，不影响客户端启动。</li>
+<li><strong>验证</strong>：<code>cargo test</code> 钉住「只装到 Omarchy」「信号打给 antex-tui」「第二次启动不重写」；装包后切主题，回复底色应立即变化，无需重启。</li>
+</ul>
+<p><strong><code>2026.11.02rc2</code>：贴图修好（2.2.5 换了附件形状）</strong></p>
+<ul>
+<li><strong>症状</strong>：升级到 2.2.5 后粘贴图片<strong>静默失效</strong>——<code>files</code> 回来是空数组、模型说「没看到图片」、垫片日志一行都没有。</li>
+<li><strong>根因</strong>：<code>attachments::stage_one</code> 只认 2.0.x 的 <code>{uri: "data:&lt;mime&gt;;base64,…", name}</code>。2.2.5 改成 <code>PromptFileAttachment = {data, mime, source, mention}</code>，<code>source</code> 是 <code>{type:"inline"}</code>（粘贴）或 <code>{type:"uri", uri}</code>（客户端留在盘上的文件）。旧代码 <code>file.get("uri")</code> 两头都取不到，返回 <code>Ok(None)</code>——「没事可做」，连日志都不写。</li>
+<li><strong>修法</strong>：新增 <code>payload()</code> 把三种形状归一成一个 <code>data:&lt;mime&gt;;base64,…</code> 串，交给原来的 <code>decode_data_url</code> 当唯一解码口；下载/压缩/落盘/提及那段原样不动。<strong>剪贴板粘贴仍走 <code>uri</code> 那条</strong>（<code>pasteAttachment()</code> 建的是 <code>{uri, name, path, mention}</code>），所以两种形状都得留着。</li>
+<li><strong>2.2.5 的一条客户端规矩</strong>：附件必须带 <code>mention</code> 锚点，否则 <code>syncExtmarksWithPromptParts()</code> 里 <code>if (!part?.mention) continue</code> 直接跳过，请求里压根不会出现这个文件——排查时要知道「文件没发出去」可能不是垫片的问题。</li>
+<li><strong>验证</strong>：<code>cargo test</code> 69 项全过（新增 <code>the_newer_attachment_shape_stages_like_the_old_one</code>，钉住新旧形状产出同样的 base64 与同一个 <code>@路径</code> 提及）；端到端两种形状都是 <code>files echoed: 1</code>、日志 <code>attachments: 暂存 1 个附件</code>、缓存落盘、消息送达。</li>
+</ul>
+<p><strong>已知未修（报上游，不在本仓范围内）</strong>：<code>Windows Terminal → ssh → macOS</code> 下启动 antex，输入框会带出 <code>:ffff/ffff/ffff:eeee/ffff/ffff</code>。那是 Windows Terminal 对 <code>OSC 10/11</code> 颜色查询的回复（<code>\x1b]10;rgb:ffff/ffff/ffff\x07</code>）在跨 SSH 包边界时被 opentui 的终端解析器<strong>部分消费</strong>，吃掉 <code>\x1b]10;rgb</code> 前缀后残尾漏进了输入流。同机 Omarchy/herdr 链路正常，本地 PTY 也正常；opentui <strong>0.8.0 与 0.8.1 这块代码逐字相同</strong>，上游未修。手上有完整字节流（<code>OTUI_STDIN_LOG</code> 抓的）可复现。</p>
+<p><strong><code>2026.11.02rc1</code>：上游 opencode 2.0.29 → 2.2.5（opentui 0.5.17 → 0.8.0），待办面板转正</strong></p>
+<ul>
+<li><strong>跨了 1381 个提交</strong>，11 处客户端补丁全部存活，只有 4 个文件冲突（<code>builtins.ts</code>、<code>dialog-model.tsx</code>、<code>client/solid/data.ts</code>、<code>cli/package.json</code>）。冲突的共同形态是「上游在同几行加了新能力」，解法一律是取上游新字段、只留我们那句判断；详细逐条见 <a href="client-patches.html">client-patches.md</a> 那份「2026-11-02 实测结论」。</li>
+<li><strong>两个随升级暴露的真问题</strong>（都不报错、只在界面上炸）：
+<ul>
+<li><code>GET /api/experimental/usage/limits</code> 客户端当 <code>UsageLimitsInfo | null</code> 读，通用 fallback 答 <code>data: []</code>，模型选择器<strong>直接崩</strong>在 <code>t.budgets.flatMap</code>。加显式路由答 <code>null</code>（客户端自己的「没登录 Console」）。</li>
+<li>构建产物目录名改成 <code>cli-&lt;os&gt;-&lt;arch&gt;</code>，<code>script/build-tui.sh</code> 里写死的 <code>cli-linux-x64</code> 让软链指向不存在的路径，<code>antex</code> 一启动就 <code>No such file or directory</code>。</li>
+<li>另：<code>~/.local/bin</code> 里的二进制被 macOS 判 <code>com.apple.provenance</code> 后会 SIGKILL（rc=137），要用 <code>install</code> + <code>xattr -c</code>，别直接 <code>cp</code>。</li>
+</ul>
+</li>
+<li><strong>待办（<code>▼ Todo</code>）转正</strong>：<code>StartSession.include_tools</code> 要 <code>TodoWrite</code> + 工具名转 <code>todowrite</code>，两块缺一不可，见上面实现清单那条。</li>
+<li><strong><code>script/tui_drive.py</code> 收尾卡死</strong>：客户端一直往 pty 写，子进程卡在写里就收不掉，SIGKILL 之后 <code>waitpid</code> 也永久阻塞（探针表现为「毫无输出地挂住」）。改成先 SIGTERM + WNOHANG 轮询，不吐就排空并关掉 pty 再收尸。</li>
+<li><strong><code>cli.json</code> 那几层</strong>：客户端的配置对话框会<strong>整份重写</strong>这份文件，<code>plugins</code>/<code>keybinds</code>/<code>tabs</code> 不在内存里就跟着没。垫片会自动注入兜底（2026-11-02 专门验过：把这三层全删掉再进 TUI，<code>/btw</code>、<code>/diff</code>、<code>/plugins</code> 仍然是摘掉的）——<strong>但手动连的客户端收不到注入</strong>，那种情况要自己在文件里写全。</li>
+</ul>
+<p><strong><code>2026.10.22.1</code>（已出）：补发 2026.10.22 的包（CI 修好了）</strong></p>
+<ul>
+<li><strong><code>v2026.10.22</code> 的 macOS job 挂在补丁应用</strong>：<code>hunk #10 does not apply to photon_rs.js (expected at line 4509)</code>。根因不是依赖漂移，是上游 photon 补丁的 hunk #10 有 3 行上下文多了一个前导空格（<code>;</code> 该 4 空格、<code>};</code> 该无缩进、空行该是真空行）；bun ≤1.4.3 按行号盲贴能过，1.4.4 改成按上下文严格匹配（“like <code>git apply</code>”）就暴露了。<code>release</code> job 因此被 skip，Release 没有包（<strong>Linux 的 <code>arch-pkg</code> 产物本身是好的</strong>，当时用 <code>gh run download &lt;run&gt; -n arch-pkg</code> 取来装过）。</li>
+<li><strong>修法</strong>：<code>vendor/opencode/patches/@silvia-odwyer%2Fphoton-node@0.3.4.patch</code> 的 hunk #10 上下文改回与文件一致；CI 的 bun 从 <code>latest</code> 钉到 <code>1.4.4</code>（升之前先在 <code>vendor/opencode</code> 跑一遍 <code>bun install --frozen-lockfile</code> 验补丁）。验证：<code>git apply --check</code> 10 个 hunk 全过；bun 1.4.2 / 1.4.4 下安装都能装出 <code>OPENCODE_PHOTON_WASM_PATH</code> 那行。</li>
+<li><strong>产物</strong>：Release <code>v2026.10.22.1</code> = <code>antex-2026.10.22.1-1-x86_64.pkg.tar.zst</code> + <code>antex-2026.10.22.1-macos-arm64.tar.gz</code>；功能与 2026.10.22 相同，差别只是能正常出包。</li>
+</ul>
+<p><strong><code>2026.10.22</code>（已出）：跟到 Ante 0.2.14，MCP 面板转正</strong></p>
+<ul>
+<li><strong><code>ante-sdk</code> 0.2.10 → 0.2.14</strong>：0.2.13 的 <code>ante-protocol-shape</code> 只改了一处线格式——<code>McpServerInfo</code> 加 <code>url</code>（远程 MCP 服务器，0.2.12 起 Ante 支持 Streamable HTTP），其余是文档与测试删减；0.2.14 是 TLS 信任根（<code>webpki-roots</code> 1.0.10）与依赖跟进。垫片把它们一起提上来，顺带接住 <code>ExtensionRefreshed</code> 的 <code>mcp_servers</code>（见上面「MCP 服务器」那条）。</li>
+<li><strong>接口面</strong>：<code>/api/mcp</code> 从 <code>empty_reads</code> 换成答真数据；新增 <code>/api/experimental/mcp/{server}</code> 的 <code>PUT</code>/<code>DELETE</code> 与 <code>…/connect</code>、<code>…/disconnect</code> 四个明确拒绝的路由。<strong>没有新增 op</strong>：Ante 的运行时启停确实不存在。</li>
+<li><strong>客户端</strong>：补丁层摘掉 <code>/mcps</code> 黑名单一条（<code>context/keymap.tsx</code>），垫片层摘掉 <code>-opencode.sidebar.mcp</code>（<code>DISABLED_PLUGINS</code>）。<strong>这两处必须同时撤</strong>——只撤前者，侧栏卡片仍然是关的；只撤后者，<code>/mcps</code> 进不去。</li>
+<li><strong>验法</strong>：见「MCP 服务器」那条的两套（<code>ante serve --stdio</code> 直连看 <code>ExtensionRefreshed</code>、<code>antex serve PORT</code> + <code>curl /api/mcp</code>、<code>tui_drive.py</code> 看对话框与 toast）。<strong>别用 <code>delivery:"queue"</code> 的 prompt 去热 MCP</strong>，那种只入队、Ante 侧会话压根没启动。</li>
+</ul>
+<p><strong><code>2026.10.13</code>（已出）：跟到 Ante 0.2.11 + 上游 opencode 2.0.26</strong></p>
+<ul>
+<li><strong>Ante 0.2.11 / <code>ante-sdk</code> 0.2.10</strong>：协议面按 changelog 是纯新增（<code>/api/credential</code>、<code>/api/pair</code>、<code>/api/integration/{id}/connect/external</code>、<code>/api/vcs/init</code>、<code>Session.Message.Idle.error</code>、<code>Error.response</code>），垫片<strong>一行没改</strong>（<code>/api/integration</code> 与 <code>/api/credential</code> 是<strong>之后</strong>才接上的，见上面那条 <code>2026.10.15</code>），只把 <code>ante-sdk</code> 从 0.2.7 提到 0.2.10 重编（<code>^0.2.10</code> 仍跟着 Ante 的 0.2.x 走）。</li>
+<li><strong>上游 opencode 2.0.18 → 2.0.26</strong>（<code>git subtree pull</code> v2 @<code>4617210</code>）：<strong>九处客户端补丁全部自动合上</strong>，唯一冲突是 <code>packages/cli/package.json</code> 里 <code>@opencode-ai/pty</code> 的位置——那行「挪位」不是我们的补丁，是<strong>构建脚本自己 <code>bun add</code> 重排</strong>的副产品（同一现象已出现两次），解析取上游、构建后再 <code>git checkout --</code> 还原即可，别当补丁留着。依赖锁有变，拉完要 <code>bun install</code> 再 <code>script/build-tui.sh</code>。</li>
+<li><strong>验法（PTY + pyte，<code>script/tui_drive.py</code>）</strong>：① 首页右下角应为 <code>ante 0.2.11 · antex 2026-10-13</code>，且首行<strong>没有</strong>版本警告；② 一轮真对话（流式 + <code>Thought</code> + 右上 Context 计数）；③ 一次 <code>Bash</code> 工具调用的渲染与旧客户端<strong>逐字符一致</strong>（拿 <code>/usr/bin/antex-tui</code> 跑同一条 prompt 对照）——垫片那层映射没退化；④ 命令面板搜 <code>share</code> 仍是 <code>No results found</code>（黑名单在新客户端上照样生效）；⑤ 跑完 <code>tail /tmp/antex.log</code> 零 404。</li>
+<li><strong>口径</strong>：装完包后日常用的客户端就是 <code>vendor/opencode/</code> 那份（<code>~/.local/bin/antex-tui</code> → <code>/usr/bin/antex-tui</code>，与包同步）；要单改界面才走仓库构建产物。<strong>上游 2.0.26 与 <code>ante-sdk</code> 0.2.10 都只在包 2026.10.13 里，装完必须重开 antex</strong>（在跑的进程仍用旧二进制）。</li>
+</ul>
+<p><strong><code>2026.10.05</code>（已出）：启动自检按版本系列判</strong></p>
+<ul>
+<li><strong>版本对齐：判据从「版本串相等」改成「版本系列相同」</strong>。Ante 自己的版本与它发的 <code>ante-sdk</code> 从不同步（后端 <code>0.2.8</code> 发的是 sdk <code>0.2.7</code>，协议面又是纯新增），比全等只会每次启动打一行「协议可能对不上」——说的是假话，还会把真警告淹掉。现在 <code>same_series()</code> 只比前两段（<code>0.2.x</code> 对 <code>0.2.x</code> 即通过），拿不到可解析版本号时仍按不一致处理（保守）。<strong>验法</strong>：<code>antex serve &lt;空闲端口&gt;</code>，启动首行应为 <code>自检：… → ante 0.2.8；antex 编译于 ante-sdk 0.2.7，同一版本系列（协议按系列走）</code> 而不是那段警告；<code>cargo test</code> 里 <code>the_self_check_tolerates_the_version_the_backend_ships</code> 钉死四种情形。</li>
+</ul>
+<p><strong><code>2026.10.03.2</code>（已出）：恢复会话时的提问落位</strong></p>
+<ul>
+<li><strong>恢复会话时，提问会掉到它自己的回复下面</strong>。<code>ResumeSession</code> 的重放守卫只在「我们那条 <code>Op::UserInput</code> 触发的 <code>TurnStart</code>」上抬起，而 Ante 的回显 <code>Evt::UserInput</code> 紧贴在 <code>TurnStart</code> <strong>之前</strong>（同一毫秒、先输入后回合）⇒ 回显被当成重放吞掉，这条 prompt 整轮都没被「收下」；回合收尾的扫尾只能补发 <code>delivered</code>，而客户端收到它就是<strong>把那条提问移到转录末尾</strong>（<code>packages/client/src/solid/data.ts</code> 的 <code>draft.splice</code>+<code>draft.push</code>），于是落到回复下面。<strong>修法</strong>：守卫武装时把「这次交出去的那条 prompt」一起记进 <code>ReplayArm</code>（turn / session / inbox / 时间），抬起来时直接 <code>ack_handed</code> 认它已收下——不等回显、也不做文本匹配；<code>delivered</code> 照旧在 step 边界、排在 <code>step.started</code> 之前发出。只在「prompt 指向的会话不是当前连接在驱动的那条」（重开会话/切会话/重启后端）时才走这条路，所以平时看不出来。</li>
+<li><strong>验法（不必进 TUI）</strong>：<code>ANTE_SHIM_TRACE=/tmp/t.log antex serve PORT</code> → 建会话 <code>sesA</code> 并 prompt 一轮 → 用垫片日志里那句「存档是 <code>ses_…</code>」的名字当会话 id <strong>再 prompt 一次</strong>（这一步必然走 ResumeSession）→ <code>/tmp/t.log</code> 里那条 <code>PUB session.inbox.delivered</code> 必须排在<strong>同一轮</strong> <code>PUB session.step.started</code> 之前；垫片日志里不该再出现「回合结束时 … 仍未送达，按已送达处理」。<strong>修前同法必失败</strong>，可直接当回归线。</li>
+</ul>
+<p><strong><code>2026.10.03</code> 那批（已出）：改动要点</strong></p>
+<ul>
+<li><strong>跟上 Ante 0.2.8（两处）</strong>：
+<ol>
+<li><strong><code>ante-sdk</code> 0.2.5 → 0.2.7</strong>（crates.io 上最新；0.2.8 还没发）。协议 crate <code>ante-protocol-shape</code> 0.2.5→0.2.7 是<strong>纯新增</strong>：<code>Op::RewindSession</code> / <code>ForkSession</code>、<code>Evt::SessionRewound</code> / <code>SessionForked</code>、<code>SessionInfo.forked_from</code>，对应 Ante 0.2.8 的 <code>/rewind</code> 与 <code>/fork</code>。垫片不吃这些事件，<strong>没有一处改动旧变体</strong>，所以旧二进制照样能跑——升它是为了不落后。</li>
+<li><strong>模型兜底</strong>：客户端建会话时<strong>没带 <code>model</code></strong>（或只带一半），垫片从前拿<strong>编译期占位符</strong> <code>example/example-model</code> 去起 Ante 会话——界面却按 <code>settings.json</code> 显示真 pair，于是第一轮必以 <code>No API key for OPENAI_COMPATIBLE_API_KEY</code> 收场。现在两个决定「跑哪个模型」的地方（<code>attach_session</code>、<code>POST /api/session/{id}/model</code> 的半截请求）都退到 <code>active_model()</code>，与界面同一条链：<code>settings.json</code> → <code>ANTEX_PROVIDER</code>/<code>ANTEX_MODEL</code> → 占位符。</li>
+</ol>
+</li>
+<li><strong>验法</strong>：<code>antex serve &lt;空闲端口&gt;</code>（源码树里直接跑即可，不必专门编 release）→ <code>POST /api/session</code> <strong>故意不带 <code>model</code></strong> → 发一条 prompt：应正常回话，且 <code>~/.ante/logs/&lt;日期&gt;/</code> 里那条后端日志出现 <code>model_provider=command-code</code>（升之前同法必失败，这就是回归线）。测完删掉 <code>~/.ante/sessions/</code> 下新建的那条。</li>
+</ul>
+<p><strong><code>2026.10.02</code> 那批（已出）：改动要点</strong></p>
+<ul>
+<li><strong>五条命令放开</strong>：<code>/rename</code>、<code>/copy</code>、<code>/export</code>、<code>/stats</code>、<code>/skills</code> 从「隐藏」转「已实现」；会话内 <code>/cd</code> 从静默转明确报错。机制与验法见实现清单那五条。</li>
+<li><strong>要同时动四处，缺一处就不一致</strong>：客户端黑名单 <code>ANTE_MISSING</code>（<code>vendor/…/tui/src/context/keymap.tsx</code>）去掉 <code>rename</code>/<code>copy</code>/<code>export</code>/<code>skills</code>；垫片 <code>DISABLED_PLUGINS</code> 去掉 <code>-opencode.stats</code>、<code>DEAD_KEYBINDS</code> 去掉 <code>session.export</code>；<strong>本机 <code>~/.config/opencode/cli.json</code> 里那两项也要去</strong>——注入只补文件没说的键，文件说了算，不去掉就还是隐藏（<code>stats</code> 插件 id 是 <code>opencode.stats</code>，命令 <code>stats.open</code> 本身不在黑名单里，禁掉插件即整条隐藏）。</li>
+<li><strong>改客户端源码必须重建 TUI</strong>（<code>script/build-tui.sh</code>，首次先手动 <code>bun install</code>）；发版由 CI 重编，本机只需 <code>cargo test</code> 保证能编过。</li>
+<li>回归线：<code>cargo test</code> 里 <code>the_commands_that_got_an_endpoint_are_no_longer_hidden</code> 钉的就是这四处的互相一致。</li>
+</ul>
+<p><strong>开放问题</strong></p>
+<ul>
+<li><strong>压图目标值</strong>：现固定 ≤160KB base64 / 长边 ≤1568，这个数是照 Ante 的接收上限定的（实现清单里记的「约 240KB base64」<strong>没有源头</strong>，是本机观察）。要榨质量就先量出真阈值：同一张图压到 120/160/200/240/300KB 各发一次，看从哪档开始被丢。</li>
+<li><strong>客户端侧压缩</strong>（粘贴时就压）能免掉请求体这一层，但要改 vendored 源码 + 重建客户端，且<strong>发送前预览会变成压过的图</strong>、压缩逻辑裂成两份——除非非压不可，不走这条路。</li>
+<li><strong>多模态硬限只能换模型绕</strong>：若那条接收上限真是 provider 的硬限，垫片够不着——唯一出路是让有视觉的模型先 OCR/描述，再把文字喂回当前模型。</li>
+</ul>
+<p><strong>发版一条线</strong>：改 <code>PKGBUILD</code> 的 <code>pkgver</code>（日期 + 当日序号）→ 提交 → 打<strong>同名</strong> tag 推上去（流程见 <code>repo-workflow</code>）。</p>
+<p><strong>已发布</strong>：<code>.6</code>（prompt 请求体上限 2MB → 32MB、「做不了的入口」两层钉死、附件被丢时说出来）→ <code>2026.10.02</code>（五条命令放开，见上）→ <code>2026.10.03</code>（<code>ante-sdk</code> 0.2.7；模型兜底改读 <code>settings.json</code>）→ <code>2026.10.03.2</code>（恢复会话时提问落位）→ <code>2026.10.05</code>（启动自检按版本系列判）→ <code>2026.10.13</code>（<code>ante-sdk</code> 0.2.10、上游 opencode 2.0.26）→ <code>2026.10.15</code>（<code>/connect</code> 转正、侧栏额度面板；顺带修了 CI 的 ring + LTO + lld 链接失败）→ <code>2026.10.15.3</code>（上游 opencode 2.0.29；垫片喂进界面的文案全改英文、启动自检中英双语）。过去列在缺口里的中断收尾、多轮消息落位、会话列表、agent 切换、<code>/compact</code>、恢复旧会话后继续对话都已实现并实测。</p>
+<p>要接着做，就挑 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单里 <strong>空框</strong> 的那几条（会话内 <code>/cd</code> 的退化方案、真多标签）；<strong>带删除线</strong> 的一条都别再提议——Ante 底层没有那些概念。</p>
+<p><strong>已知瑕疵（不影响使用）</strong>：TUI 新建会话时 id 是<strong>客户端本地发号</strong>的（<code>packages/tui/src/component/prompt/index.tsx</code> 的乐观创建），Ante 那边则按自己的 id 另建一条同格式目录。于是刚建的会话在重启前只以客户端 id 存在于内存里（本进程内就按它跟踪），重启后要从列表里按 Ante 的 id 恢复——内容一直在 Ante 那条目录里，不会丢，两个 id 也不会互相冒充。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="pitfalls.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="pitfalls.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

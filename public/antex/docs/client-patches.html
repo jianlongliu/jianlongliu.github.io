@@ -1,0 +1,417 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>客户端补丁与上游魔改 - antex 技术文档</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f4f3ee">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/antex-e837bbbf.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "light";
+            window.path_to_searchindex_js = "searchindex-2c24eb50.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c45036e7.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">antex 技术文档</h1>
+
+                    <div class="right-buttons">
+                        <a class="antex-nav-link" href="../index.html">主页</a>
+                        <a class="antex-nav-link" href="../showcase.html">界面</a>
+                        <a class="antex-nav-link" href="../en.html" lang="en">EN</a>
+                        <a href="https://github.com/jianlongliu/antex" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="客户端补丁与上游魔改"><a class="header" href="#客户端补丁与上游魔改">客户端补丁与上游魔改</a></h1>
+<blockquote>
+<p>本文是 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的细节分册（2026-10-02 拆出）：自编客户端打了哪些补丁、摘掉了哪些入口、怎么跟上游同步。</p>
+</blockquote>
+<h2 id="首页-logo改过客户端"><a class="header" href="#首页-logo改过客户端">首页 logo（改过客户端）</a></h2>
+<p>首页那个大字 logo 是<strong>客户端里写死的常量</strong>（<code>packages/tui/src/logo.ts</code>）——不是服务端给的，<strong>垫片喂不进去</strong>；而官方二进制（203MB）<strong>内容是压缩的</strong>，也没法做字节替换。所以这一处只能<strong>改源码、自己编客户端</strong>：</p>
+<pre><code class="language-sh">./script/build-tui.sh        # 编本机平台，产物 ~177MB，约 1 分钟
+</code></pre>
+<ul>
+<li>补丁清单（<code>packages/client/src/solid/data.ts</code> 那处是两改）：
+<ul>
+<li><code>packages/tui/src/logo.ts</code> —— 首页大字 logo 换成 Ante 面具 + <code>ANTEX</code>；</li>
+<li><code>packages/tui/src/component/dialog-model.tsx</code> —— 模型选择器的条目<strong>永远带供应商</strong>（分组标题 + 过滤时行尾的供应商名）。上游把这一栏压在 <code>connected()</code> 后面，而那个判断看的是 integration 连接数；antex 没有 integration 概念、恒假，于是 81 个模型的列表里同名条目完全分不出来。</li>
+<li><code>packages/tui/src/config/keybind.ts</code> + <code>routes/session/index.tsx</code> —— 加 <code>queued_prompt.steer</code> = <strong><code>ctrl+s</code></strong>（对齐 Ante 自己的「把排队消息插进正在跑的回合」；上游 v2 没这个键位），命令体复用客户端的 <code>mutatePending("steer", queuedPrompts()[0].id)</code>。</li>
+<li><code>packages/tui/src/routes/session/index.tsx</code> —— 首 token 前那段空窗补一行 <code>⠦ Thinking</code> 占位（会话 running 且没有任何未完成的助手消息时显示；有内容即撤）。</li>
+<li><code>packages/tui/src/feature-plugins/home/footer.tsx</code> —— 首页<strong>右下角的版本号</strong>改成 <code>ante &lt;后端版本&gt; · antex &lt;构建日期&gt;</code>，取自 <code>/api/info</code>（<code>createResource</code> 拉一次；拉不到才回落到客户端自己的版本）。上游那行画的是 <code>app.version</code>＝客户端二进制的版本，既不是 Ante 的也不是 antex 的，而它又是写死在界面里的，所以同样只能改源码。<strong>验证法</strong>：<code>script/tui_drive.py --dump /tmp/x.txt</code> 抓首页帧（不发键就只等 <code>--after</code>），右下角出 <code>ante 0.2.5 · antex 2026-09-29</code>。</li>
+<li><code>packages/cli/src/services/server-connection.ts</code> —— <code>--server</code> 模式下<strong>不再对垫片报版本不匹配</strong>。垫片答的是 Ante 的版本（<code>0.2.5</code>）、还带一个 <code>antex</code> 字段，跟客户端版本永远不等；上游那行 warning 会直接打在 TUI 首行、常驻不退（截图和日常观感都被它毁掉）。判断改成「带 <code>antex</code> 字段就静默」，只有连到真 server 且版本确实不同才警告。</li>
+<li><code>packages/tui/src/routes/session/index.tsx</code> —— 待递送的消息在正文下方挂一枚<strong>斜体 <code>Pending...</code></strong> 角标（<code>ctx.pendingDelivery(id)</code> 有值就是还没送到），队列 dock 的 <code>N queued</code> 改成 <code>N Pending... · 内容</code>。<strong>判据在垫片那边</strong>（见 <a href="implementation.html">implementation.md</a>），客户端只负责画。</li>
+<li><code>packages/tui/src/context/keymap.tsx</code> —— <code>useCommands()</code> 里加一张黑名单（按 slash 名 / 命令 id 匹配），把 Ante 做不了的命令从<strong>命令面板与斜杠补全一次摘掉</strong>（两处都从这份 entry 列表生成，所以只改这一处）。名单：<del><code>mcps</code></del>、<del><code>undo</code></del>、<del><code>redo</code></del>（2026-10-22 撤出——前者 Ante 会报 MCP 服务器，后两者对应 <code>Op::RewindSession</code>，见 <a href="implementation.html">implementation.md</a>）<code>status</code> <code>pair</code> <code>reload</code> <code>share</code> <code>fork</code> <code>unshare</code> <code>worktrees</code> <code>terminal</code> <code>update</code> <code>restart</code> <code>session.background</code>。（<code>rename</code>/<code>copy</code>/<code>export</code>/<code>skills</code> 2026-10-02 起撤出名单——垫片有真接口了；<code>connect</code> 2026-10-14 起撤出，理由见下。）</li>
+<li><code>packages/tui/src/component/dialog-integration.tsx</code> —— <code>INTEGRATION_PRIORITY</code> 里补上 Ante 的 provider id（<code>openai-subscription</code> / <code>anthropic-subscription</code> / <code>antix</code>）。上游那张表只认它自己的 id，于是「Popular」被 API key 那些占满，<strong>真正要登录的两项（ChatGPT、Antix）被压到「Services」里按字母排序</strong>；补完就在最上面。只动这张表一行，不改逻辑。</li>
+<li><code>packages/client/src/solid/data.ts</code>（<code>session.revert.committed</code> 一处，见 <a href="implementation.html">implementation.md</a> 的「回溯」：上游按 id 字符串切行，而 Ante 的两种 id 形态不按字典序排，改成按边界行位置切）</li>
+<li><code>packages/client/src/solid/data.ts</code>（两处，见 <a href="implementation.html">implementation.md</a> 的「记录回读」）—— ① <code>message.sync</code> 不再把「这次 read 没提到的行」删掉，保留后<strong>按 <code>time.created</code> 插回原位</strong>（<code>mergeHeldRows</code>：一律追加到末尾会把还没被 Ante 读走的那条挂在模型后续步骤<strong>下面</strong>，看着像顺序错）；垫片那份 transcript 来自 Ante 的日志，客户端自己从事件折出来的行（idle / compaction / 正在流的那一步 / 待递送的 prompt）不在里面，原先的 reconcile 一读就抹。<strong><code>agent-switched</code> 是例外</strong>：上游 <code>solid-eviction.test.ts</code> 钉住它不跨重读，所以保留集里排除了这个类型。② <code>editText</code> 在没有 text part 时补建一个空 part，使重读忽然插进「一句话正流到一半」时后续 delta 仍有处可落（否则那一步的回答永远不显示）。</li>
+<li><code>packages/tui/test/fixture/tui-client.ts</code> —— <strong>测试基建</strong>：侧栏额度面板会请求 <code>/api/rpc/antex.quota/panel</code>，而上游 fixture 对未知请求直接抛错；补一条 <code>{output:null}</code>，否则全量测试里有 6 条会被这条 RPC 打成失败（2026-11-14）。</li>
+<li><code>packages/tui/src/feature-plugins/sidebar/quota.tsx</code>（<strong>新文件</strong>）+ <code>packages/tui/src/plugin/builtins.ts</code>（注册 <code>SidebarQuota</code>）—— 侧栏那块 <code>▼ Quota</code> 额度面板。<strong>为什么不装现成的 opencode 插件</strong>（<code>@slkiser/opencode-quota</code>）：插件的取数半边在 opencode 自己的 server 进程里，垫片换掉了那个 server 又不跑 JS，装上去不会动（见 <a href="pitfalls.html">pitfalls.md</a>）。取数走 <code>context.client.rpc.call({rpcID:"antex.quota", method:"panel", input:{sessionID}})</code>——生成式 client 里<strong>唯一</strong>「任意 id + 任意方法」的通路，所以这道补丁不用动生成代码，也不必自造 <code>/api/quota</code>；失败只 <code>console.warn</code>，旧数据留在屏上。刷新是 60 秒定时 + 每个 <code>session.step.ended</code>。</li>
+<li><code>packages/tui/src/feature-plugins/sidebar/footer.tsx</code> —— 侧栏那张 <code>Getting started / Connect provider</code> 卡片不再渲染：它读 <code>/api/integration</code>（垫片空），点「Connect provider」进的是空对话框，纯死路（同文件里那个工作目录行是好的，留着）</li>
+<li><code>packages/tui/src/util/renderer.ts</code> —— 设置窗口标题前先<strong>把控制字符换成空格</strong>，并把原生异常吞掉。OpenTUI 0.8 的 <code>ot_session_control</code> 只收可打印文本，C0/DEL/C1 一律 <code>InvalidArgument</code>；标题又来自会话首条消息（含换行），这个异常从 Solid effect 冒出来会把整个 TUI 带走（2026-11-14：粘一段多行内容就崩，见 <a href="pitfalls.html">pitfalls.md</a>）。垫片侧的 <code>clean_title()</code> 同步拍平标题，见 <a href="implementation.html">implementation.md</a>。</li>
+</ul>
+</li>
+<li>编出来的客户端装在 <code>~/.local/bin/antex-tui</code>，<strong><code>antex</code> 默认就用它</strong>（源码模式启动不慢，且底部没有 dev 模式的 <code>✓ Server ○ UI…</code> 那行）。</li>
+<li><strong>上游更新后</strong>（<code>git subtree pull</code>）跑一次 <code>script/build-tui.sh</code> 即可；两步合一就是下面那条 <code>./script/upgrade-upstream.sh</code>。</li>
+<li>想临时切回官方二进制：<code>ANTEX_CLIENT=opencode2 antex</code>。</li>
+</ul>
+<h2 id="文案语言界面英文日志中文"><a class="header" href="#文案语言界面英文日志中文">文案语言：界面英文，日志中文</a></h2>
+<p><strong>规则（2026-10-15 定）：垫片喂进界面的字符串一律英文。</strong> 这个 TUI 的壳、按钮、报错全是上游英文，中英混排看着像坏了一半；而<strong>只给人读的日志与终端输出保留中文</strong>（<code>/tmp/antex.log</code> 里那些 <code>ante: …</code>、<code>antex serve</code> 的启动横幅、CLI 参数错误）。</p>
+<p>判据是「会不会画进 TUI」——按这条，这六处是英文：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>处</th><th>在哪</th></tr>
+</thead>
+<tbody>
+<tr><td>额度面板的标签与失败原因</td><td><code>src/quota.rs</code>（<code>Balance</code> / <code>Unavailable</code> / <code>Status</code> / <code>not signed in (/connect)</code> / 各类取数错误）</td></tr>
+<tr><td><code>/connect</code> 对话框的正文</td><td><code>src/integrations.rs</code>（未实现、超时、令牌交换被拒…）</td></tr>
+<tr><td>agents / 权限模式的描述</td><td><code>src/main.rs</code> 的 <code>agent_description()</code>（<code>Ask unless provably safe (Ante's default)</code>…）</td></tr>
+<tr><td>转录里垫片自己插的说明行</td><td>断线重连、会话打不开那两条</td></tr>
+<tr><td>会话类接口的报错原文</td><td><code>/cd</code> 的拒绝、删除会话的三种失败（客户端原样显示垫片的 message）</td></tr>
+<tr><td>附件被丢时的那句</td><td>追加进消息正文的 <code>[attachment not sent: …]</code> + <code>omarchy-osd</code> 的角标卡片</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>启动自检是双语</strong>（它只进日志与 <code>serve</code> 的 stdout）：中文那行在前、<code>self-check:</code> 那行在后，两边同义，见 <code>src/main.rs</code> 的 <code>ante_selfcheck</code>。</p>
+<p><strong>改文案的注意</strong>：① 面板按 36 列排版（<code>quota.rs</code> 的 <code>WIDTH</code>），英文标签更长，改完要跑一次 PTY 探针看换行；② <code>display_width</code> 那套「CJK 算两列」留着——面板上仍可能贴出接口回的中文错误详情；③ 只改文案不动逻辑：客户端判「有没有数据」看的是 <code>available</code> 字段，不解析文字；④ 两处测试断言跟着文案走（<code>the_answer_reads_back_as_the_user_would_say_it</code>、<code>a_dropped_attachment_says_so_in_the_message</code>）。</p>
+<h2 id="屏蔽做不了的入口"><a class="header" href="#屏蔽做不了的入口">屏蔽做不了的入口</a></h2>
+<p>Ante 没有 VCS/diff、分享、PTY（<strong>MCP 与 undo/redo 已于 2026-10-22 转正</strong>，不再属于这类）。垫片对这些一律答 <strong>200 + 空</strong>（落进通用 fallback 也是 200），<strong>不报错</strong>——所以它们的坏法是「点了没反应」或空面板，不是弹错误框。这类入口分四层摘：</p>
+<p><strong><code>/connect</code> 不在其列</strong>（2026-10-14 起）：垫片接了 integration 接口与供应商登录，命令从黑名单里撤掉了。<strong>唯一还挂在「Ante 没有」上的登录</strong>是 Anthropic 订阅——它的按钮照样在，点了会明确报「还没实现」，不是静默。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>层</th><th>怎么摘</th><th>覆盖</th></tr>
+</thead>
+<tbody>
+<tr><td>上游插件</td><td><code>cli.json</code> 的 <code>plugins</code> 写 <code>"-opencode.&lt;id&gt;"</code></td><td><code>-opencode.diffs</code>（<code>/diff</code>）、<code>-opencode.plugins</code>（<code>/plugins</code>）、<code>-opencode.btw</code>（<code>/btw</code>）。<strong><code>-opencode.stats</code> 2026-10-02 撤掉</strong>（<code>/stats</code> 有真接口了）、<strong><code>-opencode.sidebar.mcp</code> 2026-10-22 撤掉</strong>（Ante 报 MCP 服务器，卡片有真数据）</td></tr>
+<tr><td>键位</td><td><code>cli.json</code> 的 <code>keybinds</code> 设 <code>"none"</code></td><td><code>session.background</code>、<code>terminal.toggle</code>/<code>select</code>/<code>close</code>（<code>session.export</code> 2026-10-02 撤掉，<code>&lt;leader&gt;x</code> 现在真能导出；<code>session.undo</code>/<code>session.redo</code> 2026-10-22 撤掉，<code>&lt;leader&gt;u</code>/<code>&lt;leader&gt;r</code> 现在真能回溯；<code>diff.open</code>、<code>mcp.list</code>、<code>provider.connect</code>、<code>session.fork</code>、<code>session.share</code> 上游本来就是 <code>none</code>）</td></tr>
+<tr><td>命令本体</td><td>客户端补丁 <code>context/keymap.tsx</code> 的黑名单</td><td>上游把内建斜杠命令<strong>从 keymap 注册表直接摊出来</strong>，配置里没有过滤字段，只能改源码（见本节上面的补丁清单）</td></tr>
+<tr><td>整块面板</td><td><code>cli.json</code> 的 <code>session.sidebar: "hide"</code> 可关掉侧栏</td><td>侧栏里那张 <code>Getting started / Connect provider</code> 卡片，由补丁清单里的 <code>sidebar/footer.tsx</code> 那处摘掉</td></tr>
+</tbody>
+</table>
+</div>
+<p>本机 <code>~/.config/opencode/cli.json</code> 现在长这样（改前备份到 <code>~/.local/state/backups/.config/opencode/cli.json.bak-&lt;后缀&gt;</code>；<strong>这份文件会被客户端整份重写</strong>，见 <a href="implementation.html">implementation.md</a> 的「贴图」那节）：</p>
+<pre><code class="language-json">{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "diffs": { "wrap": "word" },
+  "session": { "sidebar": "auto", "scrollbar": false, "thinking": "hide", "verbosity": "medium", "image_preview": true },
+  "tabs": { "mode": "off" },
+  "animations": true,
+  "plugins": ["./herdr-opencode", "-opencode.diffs", "-opencode.plugins", "-opencode.btw"],
+  "prompt": { "image_preview": true },
+  "keybinds": { "session.background": "none", "terminal.toggle": "none", "terminal.select": "none", "terminal.close": "none" }
+}
+</code></pre>
+<p>⚠ <strong>靠文件的那两层丢了就回面板</strong>（症状：<code>/diff</code>、<code>/plugins</code>、<code>/btw</code> 重新出现在面板里，<code>&lt;leader&gt;t</code>、<code>&lt;leader&gt;u</code> 这些键又活了）⇒ 文件里要有，垫片（<code>.6</code> 起）也把它们钉住。<strong><code>keybinds</code> 那层不是装饰</strong>：<code>config/keybind.ts</code> 给 <code>terminal.toggle/select/close</code>、<code>session.background</code> 都配了默认键（<code>&lt;leader&gt;t/down/up</code>、<code>ctrl+b</code>），而客户端补丁的黑名单只把它们从<strong>面板</strong>里摘掉，<strong>按键照样触发</strong>——那些请求垫片一律答 200 + 空，点了就是静默无反应。</p>
+<p><strong>不摘的</strong>：<code>/cd</code>、<code>/editor</code>、<code>/timeline</code>、<code>/variants</code>、<code>/themes</code>、<code>/settings</code>、<code>/debug</code>、<code>/open</code>、<code>/sessions</code>——要么纯客户端、要么垫片答得出真数据；<code>/cd</code> 现在会明确报「Ante 没有换目录接口」而不是静默；<strong><code>/variants</code> 有真实现了</strong>（垫片把模型档位梯子报进 <code>/api/model</code> 的 <code>variants</code>，选中后落到 Ante 的 effort，见 <a href="implementation.html">implementation.md</a>「思考档位」）。</p>
+<p><strong>验收</strong>：进 TUI 敲 <code>/un</code>、<code>/for</code>、<code>/up</code> 应全是 <code>No matching commands</code>，而 <strong><code>/mcps</code> 应该能打开</strong>（列出的服务器来自 Ante，见 <a href="implementation.html">implementation.md</a>「MCP 服务器」；没有配置服务器时显示 <code>No items available</code>）；<code>/</code> 列表里<strong>应该</strong>能看到 <code>undo</code> <code>redo</code>（回溯已转正），不该出现 <code>share</code> <code>unshare</code> <code>fork</code> <code>worktrees</code> <code>terminal</code> <code>update</code>（这些走客户端补丁的黑名单，与配置文件无关）。<strong>靠 <code>cli.json</code> 那两层摘的</strong>（<code>/di</code>、<code>/pl</code>、<code>/btw</code>）同样不该出现，只是它们不在补丁黑名单里——文件里那批 <code>-opencode.*</code> 一旦丢了就回到面板，见上一节的 ⚠。<strong>已转正</strong>（2026-10-02）：<code>/rename</code>、<code>/copy</code>、<code>/export</code>、<code>/stats</code>、<code>/skills</code> 四处屏蔽都撤了，<code>/</code> 列表里<strong>应该</strong>能看到它们，点进去有真效果（见 <a href="implementation.html">implementation.md</a> 那五条）。<strong><code>/connect</code> 同日转正</strong>（2026-10-14）：<code>/</code> 列表里能看到，选中后应弹出 <code>Connect an integration</code>，<code>Popular</code> 里第一屏就是 <code>OpenAI Subscription</code> / <code>Antix OAuth</code>，已连着凭证的行带 <code>✓</code>（env key 显示 <code>$NAME</code>，<code>auth/api_keys.json</code> 里的另算一条）。<strong>PTY 验收法</strong>：<code>uv run --with pyte script/tui_drive.py --cmd "./target/release/antex" --send '7:/connect' --send '9:\r' --after 5</code>（第一次回车是提交斜杠命令、第二次才是选中 integration）。</p>
+<h2 id="客户端现状本机"><a class="header" href="#客户端现状本机">客户端现状（本机）</a></h2>
+<p><strong>日常用的是我们自己编的那份</strong>（源码在 <code>vendor/opencode/</code>，改了 logo）：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>命令</th><th>解析到</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>~/.local/bin/antex-tui</code></td><td><code>vendor/opencode/packages/cli/dist/cli-&lt;os&gt;-&lt;arch&gt;/bin/opencode</code></td><td><strong>我们的构建</strong>，<code>antex</code> 默认用它；<code>antex-tui --version</code> 报的是喂进去的上游版本（如 <code>opencode v2.2.5</code>）；随时可用 <code>./script/build-tui.sh</code> 重建</td></tr>
+<tr><td><code>opencode</code> / <code>opencode2</code></td><td><code>~/.opencode/bin/…</code></td><td>官方 2.0.18，<strong>留作兜底</strong>：<code>ANTEX_CLIENT=opencode2 antex</code>，或删掉 <code>antex-tui</code> 软链即回退</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>
+<p><strong>产物目录名跟着平台走</strong>（<code>cli-linux-x64</code>、<code>cli-darwin-arm64</code>…）。<code>script/build-tui.sh</code> 以前把它写死成 <code>cli-linux-x64</code>，在 arm64 Mac 上编完软链就指向不存在的路径，症状是 <code>antex</code> 一启动就 <code>No such file or directory</code>。现在按 <code>uname</code> 拼，找不到时把 <code>dist</code> 里实有的目录打出来。</p>
+</li>
+<li>
+<p><strong><code>~/.local/bin</code> 里的二进制拷过去可能被 SIGKILL</strong>（rc=137）：macOS 会追加 <code>com.apple.provenance</code>。用 <code>install -m 755</code> 并 <code>xattr -c</code> 清一遍，别直接 <code>cp</code>。</p>
+</li>
+<li>
+<p><strong>官方那份别删</strong>：<code>~/.opencode/bin</code> 是官方脚本的安装位置（删掉就没有官方 v2 可回退了）。</p>
+</li>
+<li>
+<p>升级官方用 <code>opencode upgrade</code>（自带）；我们那份随 <code>git subtree pull</code> + <code>./script/build-tui.sh</code> 跟上。
+注意：omarchy 的 <code>stable-mirror</code> 冻结在 2026-09-08，pacman 看不到 v2。</p>
+</li>
+</ul>
+<h2 id="魔改上游-tui"><a class="header" href="#魔改上游-tui">魔改上游 TUI</a></h2>
+<p>上游 opencode 以 <strong>git subtree</strong> 放在 <code>vendor/opencode/</code>（跟上游主线，约 7.8k 文件）。<strong>别再跟 <code>v2</code> 分支</strong>：它 2026-10-10 就停更了（版本停在 2.0.26），上游把 v2 线并回了默认分支 <code>dev</code>、之后按 <code>v2.0.x</code> 打 tag。</p>
+<pre><code class="language-sh">### 改完跑起来（入口在 packages/cli）
+cd vendor/opencode
+bun install                    # 首次，需代理
+bun run dev -- --server http://127.0.0.1:41999
+</code></pre>
+<p><strong>依赖</strong>：Bun（<code>1.4.4</code>，mise 装的，<code>bun</code> 在 <code>~/.local/share/mise/shims</code>；<code>mise.toml</code> 钉的就是这个版本）。</p>
+<p><strong>补丁只压一条缝</strong>：改动集中在上游「TUI 调后端」的那层（<code>packages/client/</code>，生成式 HTTP client 所在），
+<code>packages/tui/</code> 的界面代码尽量不动。这样上游更新等于 rebase 一小块，冲突可控；
+散着改则每次合并都要打仗。</p>
+<p><strong>跟上游的例行步骤</strong>（上游源码在仓库里，就等于有了契约测试）：</p>
+<pre><code class="language-sh">./script/upgrade-upstream.sh             # 一条命令：拉上游子树 + 装依赖 + 重建客户端
+cargo build --release                    # 垫片（源码有改动才需要）
+./target/release/antex serve 41999 &amp;
+cd vendor/opencode &amp;&amp; bun run dev -- --server http://127.0.0.1:41999
+</code></pre>
+<p><code>script/upgrade-upstream.sh [ref]</code> 干的就是下面三件事，只是省得你记得后两步（忘了中间那步的症状是「构建缺包」，忘了最后一步是「上游明明更新了、界面还是旧的」）。<code>ref</code> 默认 <code>dev</code>（上游默认分支），也可以给 tag：</p>
+<pre><code class="language-sh">git subtree pull --prefix=vendor/opencode https://github.com/anomalyco/opencode dev --squash
+cd vendor/opencode &amp;&amp; bun install --frozen-lockfile
+cd - &amp;&amp; ./script/build-tui.sh
+</code></pre>
+<p>跑起来看界面有没有坏——<strong>垫片假装的是接口，上游改了接口既不会有合并冲突、也不会有类型检查</strong>，
+只能靠「拿真客户端跑一遍」当场发现。这是本方案唯一的防漂移手段，别省。</p>
+<p><strong>2026-11-14 那次升级（2.2.5 → 2.3.0，opentui 0.8.0 → 0.8.4）的实测结论</strong>：</p>
+<ul>
+<li>只有 2 处冲突：<code>client/solid/data.ts</code>（同上次那处——上游把 <code>local</code> 收窄成 outbox/admitted 并新增 <code>delivered</code> 清理；<strong>保留我们的全量 <code>local</code> + <code>mergeHeldRows</code>，再在 batch 里接住 <code>delivered.forEach</code></strong>），<code>routes/session/index.tsx</code>（上游删了 <code>status={isBackgroundSubagent(...)}</code> 与整个函数，后台子代理成了默认；保留我们的 <code>&lt;box&gt;</code> + progress 行，只删 status）。</li>
+<li><strong>上游 2.3.0 自己修了标题控制字符崩溃</strong>：<code>util/renderer.ts</code> 的 <code>setTerminalTitle</code> 已把 C0/DEL/C1 压成空格；我们在这之上多留一层 <code>try/catch</code>（原生异常不该带走会话）。测试合并为「上游的真渲染器用例 + 我们的 swallowed throw 用例」。</li>
+<li><strong><code>verbosity</code> 默认从 <code>medium</code> 改成 <code>low</code></strong>（每串工具/思考折成一行 activity）；本机 <code>cli.json</code> 钉 <code>session.verbosity: "medium"</code> 保持原观感。</li>
+<li><strong>模型选择器在 <code>connected()</code> 恒假时的列表变了</strong>：2.3.0 新增 <code>if (!connected()) return prioritizeFavorites(...)</code>，Favorites/Recent 分组标题消失、变成扁平优先排序；供应商名仍由我们的补丁强制显示。</li>
+<li><strong>接口漂移依然很小</strong>：新增 durable 事件 <code>session.step.first-token</code>（垫片不发 ⇒ 只是不显示 ttft）与 <code>/api/experimental/job</code>（只有 <code>opencode run</code> 用，TUI 不碰）。生成式 client 的类型变更全是加字段。</li>
+<li><strong><code>script/build-tui.sh</code> 的 Linux 产物路径修了</strong>：<code>uname -m</code> 是 <code>x86_64</code>，上游目录叫 <code>cli-linux-x64</code>，原来会「编完找不到产物」；改按 <code>x86_64→x64</code>、<code>aarch64→arm64</code> 映射。</li>
+<li><strong>ante-sdk 0.3.0 → 0.3.5</strong>：协议只加可选字段；<code>Op::ResumeSession</code> 补上 <code>tools/include_tools/exclude_tools/credential/permission_mode</code>（恢复时带 <code>permission_mode</code>），<code>SessionRequest</code> 的 <code>..Default::default()</code> 自动接住 <code>credential</code>。0.3.5 的 rewind 改成追加 <code>SessionRewound</code>，<code>replay_session</code>/<code>log_title</code> 已按边界截断。</li>
+<li><strong>测试结果（2026-11-14 全量）</strong>：client <strong>263/263</strong>、Rust <strong>86/86</strong>；TUI 1662 通过 / 2 skip / <strong>13 失败</strong>。13 条里 5 条在干净的 2.3.0 基线上也失败（上游自身：resync 对话框 ×2、footer metrics、reconnect、art），8 条是 <code>/terminal</code>、<code>/fork</code> 相关用例——这两个命令被本仓的黑名单故意摘掉，属<strong>预期失败</strong>，别为它改上游测试。</li>
+<li><strong><code>evicts a whole family</code>（client）</strong>：上游测试要求 <code>agent-switched</code> 行不跨重读；<code>data.ts</code> 现在把该类型排除在保留集之外，idle/compaction/流式中行照旧保留。</li>
+<li><strong>验收</strong>：TUI 标题 5 项、Rust 86 项全过；PTY 探针确认首页版本行、模型选择器供应商名、会话转录重建与 <code>/undo</code>、多行标题不崩、<code>Pending...</code> 角标、四家额度面板（2026-11-14 实测）。</li>
+</ul>
+<p><strong>2026-11-24 那次升级（2.3.0 → 2.4.1，opentui 0.8.4 → 0.9.4）的实测结论</strong>：</p>
+<ul>
+<li>只有 1 处冲突：<code>routes/session/index.tsx</code>——上游在同一位置加了 <code>openingTab</code>，与我们的 <code>awaitingFirstChunk</code>（首 token 前的 Thinking 占位）并存，两边都留。</li>
+<li><strong>OpenTUI 0.9.4</strong>：<code>util/renderer.ts</code> 依赖的 <code>RendererControlState</code> 与 <code>setTerminalTitle</code> 签名没变，控制字符压平 + <code>try/catch</code> 原样保留；<code>bun run typecheck</code> 全绿（1930 个文件）。</li>
+<li>上游 2.4.0 的「新设计默认开、默认主题换成新版 <code>opencode</code>」不影响本机：<code>cli.json</code> 的 <code>theme.name: "system"</code> 仍是合法值，主题表里保留 <code>opencode-classic</code>；<code>session.verbosity</code>、<code>tabs.mode</code> 字段也还在。</li>
+<li>我们的 <code>home/footer.tsx</code> 补丁把版本行挪进 <code>BackendVersion</code> 后，<code>View</code> 里的 <code>visibility</code> 成了未使用变量（<code>TS6133</code>），已删。</li>
+<li><strong>ante-sdk 0.3.5 → 0.3.9</strong>：0.3.8 把 <code>Usage.cache_creation_tokens</code> 改名为 <code>cache_write_tokens</code>，协议结构体没有 serde 重命名，<code>meta.json</code> 的同名字段跟着变。<code>src/main.rs</code> 四处置换；<code>/stats</code> 折会话 meta 时新旧键都认（取较大值，两键互斥不会重复计）。<code>ModelSpec</code> 去掉 <code>top_p</code>/<code>top_k</code>、新增可选 <code>compact_at</code>，<code>SessionRequest.rollover</code> 与 <code>SessionInfo.rolled_from</code> 都是可选字段，本仓未引用。</li>
+<li><strong>ante-sdk 0.3.9 → 0.4.1</strong>：0.4.1 把 <code>Evt::Info</code>/<code>Evt::Error</code> 从字符串改成 <code>Notice { kind, headline, details }</code>，删掉 <code>InfoBlockStart</code>/<code>InfoBlockAppend</code>，<code>TurnEndStatus::Error</code> 改成 tuple 变体（线格式仍是同一个对象）。<code>/compact</code> 的 no-op 现在是一条 <code>Info { headline: "Context is already within budget; nothing to compact." }</code>，垫片按 headline 识别并补 <code>session.compaction.started/ended</code>；其余 Info 只进日志。报错/回溯拒绝经 <code>Notice</code> 的 <code>Display</code> 转成原文。<code>Op::RegisterLocalProvider</code>/<code>RestoreLocalProvider</code> 被删，本仓未引用。</li>
+<li><strong>测试结果（2026-11-24 全量）</strong>：Rust <strong>93/93</strong>、client <strong>270/270</strong>；TUI 1725 通过 / 2 skip / <strong>12 失败</strong>，失败名与上次记录的基线一致（resync 对话框 ×2、footer metrics、reconnect），外加本仓故意摘掉的 <code>/terminal</code>、<code>/fork</code> 用例；上次的 <code>art</code> 基线失败这次没有复现。</li>
+<li><strong>PTY 探针（2026-11-24 实测）</strong>：首页 logo 与 <code>ante 0.3.9 · antex 2026-11-24</code> 版本行、<code>/models</code> 的供应商名、<code>/connect</code> 的 Popular 排序（OpenAI Subscription 与 Antix 在前）、<code>/sh</code> 过滤后 share/fork/terminal/update 均不出现、一次真回合（回复渲染、额度面板、MCP 连接、token 统计）。<code>cli.json</code> 升级后没有被重写。</li>
+</ul>
+<p><strong>2026-12-01 那次升级（2.4.1 → 2.4.3，opentui 0.9.4 → 0.9.9）的实测结论</strong>：</p>
+<ul>
+<li>4 处冲突：<code>client/src/solid/data.ts</code>、<code>tui/src/component/dialog-model.tsx</code>、<code>tui/src/component/dialog-integration.tsx</code>、<code>tui/src/routes/session/index.tsx</code>。</li>
+<li><code>dialog-model</code>：上游把模型选项收进 <code>modelOptions()</code> 并新增 <code>listed</code>；保留上游结构，只把 <code>category</code> 的 <code>connected()</code> 门去掉（antex 没有 integration，不这么做行名全匿名）。</li>
+<li><code>dialog-integration</code>：上游新增 <code>claude-agent</code> 优先级；合并时保留 <code>openai-subscription</code> / <code>anthropic-subscription</code> / <code>antix</code> 的提前位。</li>
+<li><code>routes/session/index.tsx</code>：上游把消息文本换成 <code>FindText</code>；保留 <code>FindText</code>，并在其后继续渲染 <code>Pending...</code> 角标。</li>
+<li><code>data.ts</code>：上游新增翻页桥接（<code>bridgePageLimits</code>）与 <code>kept</code>；把 <code>mergeHeldRows</code> 接在 <code>kept + fetched</code> 上，<code>local</code> 只留 idle/compaction/流式 assistant/等待中的输入，并按 delivery 区分：<code>steer</code> 按时间插回，<code>queue</code> 留到最新页之后。</li>
+<li>测试：client <strong>294/294</strong>；TUI <strong>1776 pass / 2 skip / 9 fail</strong>，9 条全是本仓故意摘掉的 <code>/fork</code>、terminal pane、<code>/worktrees</code> 用例；Rust <strong>94/94</strong>。</li>
+<li>PTY 探针（2026-12-01）：首页 logo、模型供应商名、右下角 <code>ante 0.4.1 · antex 2026-12-01</code> 正常。</li>
+<li><code>/compact</code> 回执（同日追加）：命令发出 toast <code>Session compaction started</code>，成功 <code>Compacted</code>，失败 <code>Session compaction failed: &lt;原因&gt;</code>；垫片未连接/发送失败返回 503/502。<code>rows.ts</code> 走 <code>useToastOptional()</code>，测试夹具无 <code>ToastProvider</code> 也不炸。</li>
+</ul>
+<p><strong>2026-11-02 那次升级（2.0.29 → 2.2.5，opentui 0.5.17 → 0.8.0）的实测结论</strong>，下次照着看：</p>
+<ul>
+<li>4 个文件冲突（<code>builtins.ts</code>、<code>dialog-model.tsx</code>、<code>client/solid/data.ts</code>、<code>cli/package.json</code>），其余 7 处补丁自动重合。冲突的共同形态是<strong>上游在同几行加了新能力</strong>（<code>SidebarLimit</code>、<code>newDesigns()</code> 分支、重读保护），解的时候取上游新字段、只留我们那句判断。</li>
+<li><strong><code>data.ts</code> 的两处补丁要盯紧</strong>：上游后来也加了「重读不抹本地行」，但只保留 <code>outbox</code>/<code>admitted</code> 的行、并一律追加到末尾。我们的版本更宽（连客户端自己折出来的 idle/compaction/流式中行也保留）且按 <code>time.created</code> 归位，<strong>别被上游那版覆盖掉</strong>。同时要接住上游新增的 <code>stored()</code> / <code>evictMissing</code> / <code>deletionEpoch</code>。</li>
+<li><strong>接口漂移的两个真坑</strong>，都不报错、只在界面上炸：
+<ul>
+<li><code>GET /api/experimental/usage/limits</code>：客户端当 <code>UsageLimitsInfo | null</code> 读，通用 fallback 答 <code>data: []</code> 会让模型选择器崩在 <code>t.budgets.flatMap</code>。垫片已加显式路由答 <code>null</code>。</li>
+<li>产物目录改名（见上面「客户端现状」）。</li>
+</ul>
+</li>
+<li><strong><code>cli.json</code> 那两层还会丢</strong>：本机那份升完只剩 <code>theme</code>/<code>session</code>，<code>plugins</code> 与 <code>keybinds</code> 都没了，<code>/btw</code>、<code>/diff</code>、<code>/plugins</code> 直接回到面板。<strong>每次升级后都要重写一遍</strong>。</li>
+<li><strong>验收入口</strong>：<code>/tmp</code> 那份探针（<code>tui_drive.py</code> 的 SIGKILL 版）比仓库里那个稳——仓库版用 SIGTERM 收尾再 <code>waitpid</code>，而客户端在持有终端时不响应 SIGTERM，会永久挂住。</li>
+</ul>
+<p>（网络：本机代理在路由器上做透明转发，<code>git subtree pull</code> 与 <code>bun</code> 直连即可；两个脚本会先看本地 <code>7890</code> 有没有在监听，只有本地 mihomo 在跑时才设代理。GitHub 拉不动时<strong>先换代理节点</strong>，别急着怀疑 git。）</p>
+<p><strong>体积</strong>：工作树约 159M，其中宣传视频（<code>packages/console/app/src/asset/lander/*.mp4</code>）与 <code>artifacts/</code> 占大头；
+<code>.git</code> 经 <code>git gc --prune=now</code> 回收后约 84M。裁剪这些文件会让 subtree 每次都冲突，故保持原样。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="pitfalls.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="pitfalls.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
