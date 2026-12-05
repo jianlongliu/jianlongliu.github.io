@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-2c24eb50.js";
+            window.path_to_searchindex_js = "searchindex-97d42898.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c45036e7.js"></script>
+        <script src="toc-9c23b680.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -196,12 +196,18 @@
     <strong>客户端补丁与上游魔改</strong>
     <span>首页 logo、语言、入口、补丁清单、怎么跟上游同步。</span>
   </a>
+  <a class="docs-stop" href="#移动端官方-opencode-android-app">
+    <span class="docs-num">04 · 手机</span>
+    <strong>移动端</strong>
+    <span>官方 Android App 配对、同一会话、网络与安全。</span>
+  </a>
 </div>
 
 <h2 id="使用前提"><a class="header" href="#使用前提">使用前提</a></h2>
 <ul>
 <li>先装好 <a href="https://github.com/AntigmaLabs/ante">Ante</a>；antex 不打包后端。</li>
 <li>支持 Arch Linux x86_64 与 macOS Apple Silicon；其他平台没有实测。</li>
+<li>手机端使用官方 OpenCode Android App（<code>ai.opencode.mobilecode</code>，Android 13+），通过二维码配对同一个常驻服务，见 <a href="#移动端官方-opencode-android-app">移动端</a>。</li>
 <li>文档随源码走：正文在仓库的 <code>docs/</code>，站点只做渲染。</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -473,6 +479,39 @@
 <li><strong>重新出首页截图</strong>（README 顶部那张）：<code>uv run --with pyte script/shot-home.py --cmd "./target/release/antex 41994" --out docs/home.png</code>（<code>uv</code> 已装，直接跑；不用 uv 就走上条的一次性 venv：<code>/tmp/tuivenv/bin/python</code>）。<strong>用 <code>env -i … ANTE_HOME=&lt;空目录&gt;</code> 起一个干净环境</strong>：垫片按「有凭证」筛模型列表，环境里带着 <code>DEEPSEEK_API_KEY</code> 之类就画上模型名，而这张图只该有 <code>Auto</code>（完整命令见 README 那条 caption）。它跑 PTY、用 pyte 把屏幕（含 24 位色）还原出来，再交给 ImageMagick 的 Pango 渲染；字体取 ghostty 的 <code>GoogleSansCode Nerd Font Mono</code>，底色取 <code>ghostty +show-config</code>（TUI 把页面底色留给终端，硬编码就会跟真实观感对不上）。<strong>方块字要贴死</strong>：<code>-interline-spacing</code> 默认 <code>-4</code>（负值收掉行缝），否则 logo 会出现横纹。<strong>另一个坑</strong>：pyte 的 24 位色是<strong>不带 <code>#</code> 的裸十六进制</strong>（<code>ffffff</code>），当成颜色名解析会全部落空、整张图退化成单色——看着像「主题没生效」，其实是解析写错了。</li>
 <li>垫片自己的开关：<code>ANTE_SHIM_TRACE=&lt;文件&gt;</code>（记 Ante 事件全文 + 垫片发布的事件）、<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>、<code>SHIM_SKIP_EVENTS=</code>、<code>SHIM_TOOL_EVENTS=</code>。</li>
 </ul>
+<h2 id="常驻服务systemd-user"><a class="header" href="#常驻服务systemd-user">常驻服务（systemd user）</a></h2>
+<p>Arch 包安装 <code>/usr/lib/systemd/user/antex.service</code>，默认<strong>不启用</strong>。unit 运行
+<code>/usr/bin/antex serve 42100</code>，环境是 <code>ANTEX_BIND=0.0.0.0</code>、<code>ANTEX_PAIRING=1</code>、
+<code>ANTE_TELEMETRY=off</code>；<code>Restart=on-failure</code>，<code>StartLimitIntervalSec=60</code> /
+<code>StartLimitBurst=5</code>，<code>WantedBy=default.target</code>。启用后跟随登录会话；执行
+<code>loginctl enable-linger "$USER"</code> 可让它在登出/重启后继续运行。</p>
+<p><strong>默认 attach。</strong> 无参数 <code>antex</code> 先探 <code>http://127.0.0.1:42100/api/health</code>：
+有服务就直接把 TUI 作为客户端连上去；没有就 <code>systemctl --user start antex.service</code> 并最多等约 5 秒；仍没有才回落到 <code>41999</code> 的临时一体化 shim。
+TUI 退出只结束客户端，不杀常驻服务。显式 <code>antex PORT</code> 仍走旧的临时 shim。</p>
+<pre><code class="language-sh">systemctl --user daemon-reload
+systemctl --user enable --now antex.service
+systemctl --user status antex.service
+systemctl --user restart antex.service
+systemctl --user stop antex.service
+systemctl --user disable --now antex.service
+</code></pre>
+<p><strong>配对。</strong> 服务启动时把链接和终端 QR 打到 journal；运行中要新码时用
+<code>antex pair</code>（默认端口 42100，也可 <code>antex pair &lt;PORT&gt;</code> 或设
+<code>ANTEX_PAIR_URL</code>）。命令请求 <code>GET /api/experimental/pairing</code>：这个路由只接受
+loopback 客户端，向当前进程要一张新码，打印链接和二维码；二维码内容是
+<code>{"code","urls"}</code>，排除回环地址，App 的扫码器直接认。TUI 的 <code>/pair</code> 和官方
+<code>opencode pair</code> 走 <code>POST /api/pair</code>，返回 <code>{code, expires_in}</code>，再拿
+<code>GET /api/info.urls</code>（带 LAN/Overlay 地址）拼链接。要给特定网络生成码，用
+<code>antex pair --origin http://&lt;host&gt;:&lt;port&gt;</code>（可重复），或设
+<code>ANTEX_PAIR_ORIGIN</code>（逗号分隔）；CLI 优先于环境变量，环境变量优先于服务端
+返回的全部地址。配对码单次有效、十分钟过期；token 保存在
+<code>$ANTE_HOME/.antex-pairing.json</code>（0600），服务重启后继续有效，已配过的客户端
+不用重配。</p>
+<p><strong>边界。</strong> unit 只装 Linux 的 systemd user 版本，macOS 没有 systemd，仍用
+<code>antex serve</code> 或 launchd；从源码安装时把 <code>packaging/antex.service</code> 复制到
+<code>~/.config/systemd/user/antex.service</code>。一个 <code>antex</code> 进程只驱动一条 live 会话；
+TUI 和手机打开同一条会话时可以共用同一个常驻服务，切到不同会话会互相抢
+<code>live</code>，真多会话仍需 session 级 driver。</p>
 <h2 id="下一步"><a class="header" href="#下一步">下一步</a></h2>
 <p><strong>这里只放手上的活与开放问题；功能缺口（空框）看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单。</strong></p>
 <p><strong>思考档位（<code>/variants</code>）</strong></p>
@@ -686,6 +725,92 @@
 <p>要接着做，就挑 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单里 <strong>空框</strong> 的那几条（会话内 <code>/cd</code> 的退化方案、真多标签）；<strong>带删除线</strong> 的一条都别再提议——Ante 底层没有那些概念。</p>
 <p><strong>已知瑕疵（不影响使用）</strong>：TUI 新建会话时 id 是<strong>客户端本地发号</strong>的（<code>packages/tui/src/component/prompt/index.tsx</code> 的乐观创建），Ante 那边则按自己的 id 另建一条同格式目录。于是刚建的会话在重启前只以客户端 id 存在于内存里（本进程内就按它跟踪），重启后要从列表里按 Ante 的 id 恢复——内容一直在 Ante 那条目录里，不会丢，两个 id 也不会互相冒充。</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="移动端官方-opencode-android-app"><a class="header" href="#移动端官方-opencode-android-app">移动端（官方 OpenCode Android App）</a></h1>
+<p>antex 兼容官方 OpenCode Android 客户端 <code>ai.opencode.mobilecode</code>，不需要改 App。
+手机和 TUI 是同一个常驻 antex server 的两个客户端：它们共用同一条 live Ante
+会话，消息、流式输出、工具审批、AskUser 表单和附件都走同一套 v2 HTTP/SSE 协议。</p>
+<p>没有 antex 账号，也没有 antex 中转：App 直接连你机器上的 <code>42100</code>，网络可以是
+同一局域网、Tailscale 或 ZeroTier。</p>
+<h2 id="快速连接"><a class="header" href="#快速连接">快速连接</a></h2>
+<p>前置：Ante 已安装；antex 包已安装；手机 Android 13+。</p>
+<pre><code class="language-sh"># 1. 常驻服务（已 enable 的机器可跳过）
+systemctl --user enable --now antex.service
+
+# 2. 电脑端：TUI 连同一个 server
+antex
+
+# 3. TUI 里执行 /pair，出现链接和二维码；手机 App 扫码
+#    或者命令行直接出码：
+antex pair --origin http://&lt;host&gt;:42100
+</code></pre>
+<p>官方 App 从 <a href="https://github.com/anomalyco/opencode-android/releases">opencode-android Releases</a>
+安装。扫码后 App 会拿到一个 token；token 存在
+<code>$ANTE_HOME/.antex-pairing.json</code>（0600），服务重启后继续有效，不需要每次重配。</p>
+<h2 id="网络"><a class="header" href="#网络">网络</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>场景</th><th>做法</th></tr>
+</thead>
+<tbody>
+<tr><td>同一 Wi-Fi</td><td>用电脑的局域网 IP，例如 <code>--origin http://&lt;host&gt;:42100</code>；确保 <code>42100/tcp</code> 在防火墙放行</td></tr>
+<tr><td>Tailscale</td><td>直接用 <code>100.x</code> 地址，或设 <code>ANTEX_ADVERTISE_URL=https://&lt;host&gt;.ts.net</code> 后用 Tailscale Serve 提供 HTTPS</td></tr>
+<tr><td>ZeroTier</td><td>用 <code>10.x</code> 地址；若手机端 ZeroTier 不稳定，用 <code>--origin</code> 只把 Wi-Fi 地址放进二维码</td></tr>
+<tr><td>公网</td><td>不要把裸 HTTP 端口暴露到公网；用 Tailscale/WireGuard 或带 TLS 的反向代理</td></tr>
+</tbody>
+</table>
+</div>
+<p>Arch 上 firewalld 默认不会放行 <code>42100</code>：</p>
+<pre><code class="language-sh">pkexec firewall-cmd --permanent --zone=public --add-port=42100/tcp
+pkexec firewall-cmd --reload
+firewall-cmd --zone=public --query-port=42100/tcp
+</code></pre>
+<h2 id="安全"><a class="header" href="#安全">安全</a></h2>
+<ul>
+<li>配对码单次有效、十分钟过期；远程客户端必须带 token。</li>
+<li>token 文件权限 <code>0600</code>；<code>ANTEX_TOKEN</code> 可设置固定 token，替代配对。</li>
+<li>loopback 客户端（本机 TUI）免 token；远程请求必须通过 token。</li>
+<li>不想开配对时设 <code>ANTEX_PAIRING=0</code>，改用 <code>ANTEX_TOKEN</code>；不要无鉴权暴露 LAN。</li>
+</ul>
+<h2 id="能做什么"><a class="header" href="#能做什么">能做什么</a></h2>
+<ul>
+<li>发消息、看流式文本/思考、工具调用与结果。</li>
+<li>审批工具、回答 AskUser 表单。</li>
+<li>上传附件：文件落到 <code>$TMPDIR/uploads</code>，路径会进入消息文本，Ante 可读取。</li>
+<li>列出/恢复会话、选择新会话目录。</li>
+<li><code>fork</code> 当前会话（或本进程发送过的边界）。</li>
+<li>断线重连；token 持久化。</li>
+</ul>
+<h2 id="注意事项"><a class="header" href="#注意事项">注意事项</a></h2>
+<ul>
+<li>一个 antex server 只驱动一条 live 会话。TUI 和手机打开<strong>同一条</strong>会话时可以
+实时同步；切到不同会话会互相抢 <code>live</code>。真正的多会话并发需要 session 级
+driver，当前不支持。</li>
+<li>不要同时开两个 antex 进程（例如 TUI 的 41999 和手机服务的 42100）跑同一条
+会话：它们各有自己的 Ante 连接和 SSE，手机能靠 REST 补读磁盘，TUI 不会实时
+看到手机回复。让 TUI 连 <code>42100</code> 即可。</li>
+<li>会话内 <code>/cd</code>、后台 shell、服务端 media 引用、除 <code>/compact</code> 外的 slash 命令
+不支持。</li>
+<li>手机端 ZeroTier 不稳时，用 <code>antex pair --origin http://&lt;host&gt;:42100</code> 只把
+Wi-Fi 地址写进二维码；也可设 <code>ANTEX_PAIR_ORIGIN</code>。</li>
+<li>官方 App 版本会更新；antex 只实现 v2 协议，不修改 App。</li>
+</ul>
+<h2 id="排查"><a class="header" href="#排查">排查</a></h2>
+<pre><code class="language-sh">systemctl --user status antex.service
+journalctl --user -u antex -n 30 --no-pager
+curl -sS http://127.0.0.1:42100/api/health
+antex pair --origin http://&lt;host&gt;:42100
+</code></pre>
+<ul>
+<li><strong>App 提示 couldn’t reach</strong>：先确认手机和电脑同网段/同一 Tailscale/ZeroTier；
+手机浏览器打开 <code>http://&lt;host&gt;:42100/api/health</code>，看到 <code>authentication required</code>
+说明网络和防火墙已通。超时则查 firewalld、AP 隔离、手机 VPN。</li>
+<li><strong>对话打开报 transcript contract 错误</strong>：升级到 <code>2026.12.05rc6</code> 或更新版本
+（修复 <code>tokens.cache.write: null</code>）。</li>
+<li><strong>配对码过期</strong>：重新 <code>/pair</code> 或 <code>antex pair</code>；token 不变。</li>
+<li><strong>TUI 和手机不同步</strong>：确认两端连的是同一个 <code>42100</code>，且打开同一条会话。</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="坑与协议约定"><a class="header" href="#坑与协议约定">坑与协议约定</a></h1>
 <blockquote>
 <p>本文是 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的细节分册（2026-10-02 拆出）：接口约定、事件名、踩过的坑、herdr 集成与权威出处。</p>
@@ -807,7 +932,7 @@ durable 事件另需 <code>durable:{aggregateID, seq, version}</code>。</li>
 <li><code>packages/tui/src/feature-plugins/home/footer.tsx</code> —— 首页<strong>右下角的版本号</strong>改成 <code>ante &lt;后端版本&gt; · antex &lt;构建日期&gt;</code>，取自 <code>/api/info</code>（<code>createResource</code> 拉一次；拉不到才回落到客户端自己的版本）。上游那行画的是 <code>app.version</code>＝客户端二进制的版本，既不是 Ante 的也不是 antex 的，而它又是写死在界面里的，所以同样只能改源码。<strong>验证法</strong>：<code>script/tui_drive.py --dump /tmp/x.txt</code> 抓首页帧（不发键就只等 <code>--after</code>），右下角出 <code>ante 0.2.5 · antex 2026-09-29</code>。</li>
 <li><code>packages/cli/src/services/server-connection.ts</code> —— <code>--server</code> 模式下<strong>不再对垫片报版本不匹配</strong>。垫片答的是 Ante 的版本（<code>0.2.5</code>）、还带一个 <code>antex</code> 字段，跟客户端版本永远不等；上游那行 warning 会直接打在 TUI 首行、常驻不退（截图和日常观感都被它毁掉）。判断改成「带 <code>antex</code> 字段就静默」，只有连到真 server 且版本确实不同才警告。</li>
 <li><code>packages/tui/src/routes/session/index.tsx</code> —— 待递送的消息在正文下方挂一枚<strong>斜体 <code>Pending...</code></strong> 角标（<code>ctx.pendingDelivery(id)</code> 有值就是还没送到），队列 dock 的 <code>N queued</code> 改成 <code>N Pending... · 内容</code>。<strong>判据在垫片那边</strong>（见 <a href="#实现与验收细节分册">implementation.md</a>），客户端只负责画。</li>
-<li><code>packages/tui/src/context/keymap.tsx</code> —— <code>useCommands()</code> 里加一张黑名单（按 slash 名 / 命令 id 匹配），把 Ante 做不了的命令从<strong>命令面板与斜杠补全一次摘掉</strong>（两处都从这份 entry 列表生成，所以只改这一处）。名单：<del><code>mcps</code></del>、<del><code>undo</code></del>、<del><code>redo</code></del>（2026-10-22 撤出——前者 Ante 会报 MCP 服务器，后两者对应 <code>Op::RewindSession</code>，见 <a href="#实现与验收细节分册">implementation.md</a>）<code>status</code> <code>pair</code> <code>reload</code> <code>share</code> <code>fork</code> <code>unshare</code> <code>worktrees</code> <code>terminal</code> <code>update</code> <code>restart</code> <code>session.background</code>。（<code>rename</code>/<code>copy</code>/<code>export</code>/<code>skills</code> 2026-10-02 起撤出名单——垫片有真接口了；<code>connect</code> 2026-10-14 起撤出，理由见下。）</li>
+<li><code>packages/tui/src/context/keymap.tsx</code> —— <code>useCommands()</code> 里加一张黑名单（按 slash 名 / 命令 id 匹配），把 Ante 做不了的命令从<strong>命令面板与斜杠补全一次摘掉</strong>（两处都从这份 entry 列表生成，所以只改这一处）。名单：<del><code>mcps</code></del>、<del><code>undo</code></del>、<del><code>redo</code></del>（2026-10-22 撤出——前者 Ante 会报 MCP 服务器，后两者对应 <code>Op::RewindSession</code>，见 <a href="#实现与验收细节分册">implementation.md</a>）<code>status</code> <code>reload</code> <code>share</code> <code>fork</code> <code>unshare</code> <code>worktrees</code> <code>terminal</code> <code>update</code> <code>restart</code> <code>session.background</code>。<del><code>pair</code></del> 2026-12-05 撤出：垫片补了 <code>POST /api/pair</code> 与带 LAN 地址的 <code>GET /api/info.urls</code>，TUI 的 <code>/pair</code> 可直接出码。<code>fork</code> 仍留黑名单（垫片虽有 fork，但 TUI 的 fork 流程还要另验）。（<code>rename</code>/<code>copy</code>/<code>export</code>/<code>skills</code> 2026-10-02 起撤出名单——垫片有真接口了；<code>connect</code> 2026-10-14 起撤出，理由见下。）</li>
 <li><code>packages/tui/src/component/dialog-integration.tsx</code> —— <code>INTEGRATION_PRIORITY</code> 里补上 Ante 的 provider id（<code>openai-subscription</code> / <code>anthropic-subscription</code> / <code>antix</code>）。上游那张表只认它自己的 id，于是「Popular」被 API key 那些占满，<strong>真正要登录的两项（ChatGPT、Antix）被压到「Services」里按字母排序</strong>；补完就在最上面。只动这张表一行，不改逻辑。</li>
 <li><code>packages/client/src/solid/data.ts</code>（<code>session.revert.committed</code> 一处，见 <a href="#实现与验收细节分册">implementation.md</a> 的「回溯」：上游按 id 字符串切行，而 Ante 的两种 id 形态不按字典序排，改成按边界行位置切）</li>
 <li><code>packages/client/src/solid/data.ts</code>（两处，见 <a href="#实现与验收细节分册">implementation.md</a> 的「记录回读」）—— ① <code>message.sync</code> 不再把「这次 read 没提到的行」删掉，保留后<strong>按 <code>time.created</code> 插回原位</strong>（<code>mergeHeldRows</code>：一律追加到末尾会把还没被 Ante 读走的那条挂在模型后续步骤<strong>下面</strong>，看着像顺序错）；垫片那份 transcript 来自 Ante 的日志，客户端自己从事件折出来的行（idle / compaction / 正在流的那一步 / 待递送的 prompt）不在里面，原先的 reconcile 一读就抹。<strong><code>agent-switched</code> 是例外</strong>：上游 <code>solid-eviction.test.ts</code> 钉住它不跨重读，所以保留集里排除了这个类型。② <code>editText</code> 在没有 text part 时补建一个空 part，使重读忽然插进「一句话正流到一半」时后续 delta 仍有处可落（否则那一步的回答永远不显示）。</li>
@@ -815,6 +940,8 @@ durable 事件另需 <code>durable:{aggregateID, seq, version}</code>。</li>
 <li><code>packages/tui/src/feature-plugins/sidebar/quota.tsx</code>（<strong>新文件</strong>）+ <code>packages/tui/src/plugin/builtins.ts</code>（注册 <code>SidebarQuota</code>）—— 侧栏那块 <code>▼ Quota</code> 额度面板。<strong>为什么不装现成的 opencode 插件</strong>（<code>@slkiser/opencode-quota</code>）：插件的取数半边在 opencode 自己的 server 进程里，垫片换掉了那个 server 又不跑 JS，装上去不会动（见 <a href="#坑与协议约定">pitfalls.md</a>）。取数走 <code>context.client.rpc.call({rpcID:"antex.quota", method:"panel", input:{sessionID}})</code>——生成式 client 里<strong>唯一</strong>「任意 id + 任意方法」的通路，所以这道补丁不用动生成代码，也不必自造 <code>/api/quota</code>；失败只 <code>console.warn</code>，旧数据留在屏上。刷新是 60 秒定时 + 每个 <code>session.step.ended</code>。</li>
 <li><code>packages/tui/src/feature-plugins/sidebar/footer.tsx</code> —— 侧栏那张 <code>Getting started / Connect provider</code> 卡片不再渲染：它读 <code>/api/integration</code>（垫片空），点「Connect provider」进的是空对话框，纯死路（同文件里那个工作目录行是好的，留着）</li>
 <li><code>packages/tui/src/util/renderer.ts</code> —— 设置窗口标题前先<strong>把控制字符换成空格</strong>，并把原生异常吞掉。OpenTUI 0.8 的 <code>ot_session_control</code> 只收可打印文本，C0/DEL/C1 一律 <code>InvalidArgument</code>；标题又来自会话首条消息（含换行），这个异常从 Solid effect 冒出来会把整个 TUI 带走（2026-11-14：粘一段多行内容就崩，见 <a href="#坑与协议约定">pitfalls.md</a>）。垫片侧的 <code>clean_title()</code> 同步拍平标题，见 <a href="#实现与验收细节分册">implementation.md</a>。</li>
+<li><code>packages/tui/src/component/session-frame.tsx</code> —— sidebar 拿到焦点时 composer 会被 <code>InteractivityProvider</code> 禁用，但 <code>pane.focus.left</code> 只在 terminal/panel 时启用，键盘回不到会话。把 sidebar 也纳入 <code>pane.focus.left</code>，并在收起 sidebar 时主动 <code>focusSession()</code>；否则输入框保持 muted，回车和 <code>--prompt</code> 都静默失败（2026-12-05）。</li>
+<li><code>packages/tui/src/component/prompt/index.tsx</code> —— <code>PromptRef.submit()</code> 是程序化提交（<code>--prompt</code>、startup、恢复草稿），不应因 TUI 失焦被 <code>disabled()</code> 静默拦掉。给它加 <code>force</code>：只绕过 interactivity 失焦，仍尊重权限/表单的 <code>props.disabled</code>（同上）。</li>
 </ul>
 </li>
 <li>编出来的客户端装在 <code>~/.local/bin/antex-tui</code>，<strong><code>antex</code> 默认就用它</strong>（源码模式启动不慢，且底部没有 dev 模式的 <code>✓ Server ○ UI…</code> 那行）。</li>

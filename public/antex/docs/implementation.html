@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-2c24eb50.js";
+            window.path_to_searchindex_js = "searchindex-97d42898.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c45036e7.js"></script>
+        <script src="toc-9c23b680.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -445,6 +445,39 @@
 <li><strong>重新出首页截图</strong>（README 顶部那张）：<code>uv run --with pyte script/shot-home.py --cmd "./target/release/antex 41994" --out docs/home.png</code>（<code>uv</code> 已装，直接跑；不用 uv 就走上条的一次性 venv：<code>/tmp/tuivenv/bin/python</code>）。<strong>用 <code>env -i … ANTE_HOME=&lt;空目录&gt;</code> 起一个干净环境</strong>：垫片按「有凭证」筛模型列表，环境里带着 <code>DEEPSEEK_API_KEY</code> 之类就画上模型名，而这张图只该有 <code>Auto</code>（完整命令见 README 那条 caption）。它跑 PTY、用 pyte 把屏幕（含 24 位色）还原出来，再交给 ImageMagick 的 Pango 渲染；字体取 ghostty 的 <code>GoogleSansCode Nerd Font Mono</code>，底色取 <code>ghostty +show-config</code>（TUI 把页面底色留给终端，硬编码就会跟真实观感对不上）。<strong>方块字要贴死</strong>：<code>-interline-spacing</code> 默认 <code>-4</code>（负值收掉行缝），否则 logo 会出现横纹。<strong>另一个坑</strong>：pyte 的 24 位色是<strong>不带 <code>#</code> 的裸十六进制</strong>（<code>ffffff</code>），当成颜色名解析会全部落空、整张图退化成单色——看着像「主题没生效」，其实是解析写错了。</li>
 <li>垫片自己的开关：<code>ANTE_SHIM_TRACE=&lt;文件&gt;</code>（记 Ante 事件全文 + 垫片发布的事件）、<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>、<code>SHIM_SKIP_EVENTS=</code>、<code>SHIM_TOOL_EVENTS=</code>。</li>
 </ul>
+<h2 id="常驻服务systemd-user"><a class="header" href="#常驻服务systemd-user">常驻服务（systemd user）</a></h2>
+<p>Arch 包安装 <code>/usr/lib/systemd/user/antex.service</code>，默认<strong>不启用</strong>。unit 运行
+<code>/usr/bin/antex serve 42100</code>，环境是 <code>ANTEX_BIND=0.0.0.0</code>、<code>ANTEX_PAIRING=1</code>、
+<code>ANTE_TELEMETRY=off</code>；<code>Restart=on-failure</code>，<code>StartLimitIntervalSec=60</code> /
+<code>StartLimitBurst=5</code>，<code>WantedBy=default.target</code>。启用后跟随登录会话；执行
+<code>loginctl enable-linger "$USER"</code> 可让它在登出/重启后继续运行。</p>
+<p><strong>默认 attach。</strong> 无参数 <code>antex</code> 先探 <code>http://127.0.0.1:42100/api/health</code>：
+有服务就直接把 TUI 作为客户端连上去；没有就 <code>systemctl --user start antex.service</code> 并最多等约 5 秒；仍没有才回落到 <code>41999</code> 的临时一体化 shim。
+TUI 退出只结束客户端，不杀常驻服务。显式 <code>antex PORT</code> 仍走旧的临时 shim。</p>
+<pre><code class="language-sh">systemctl --user daemon-reload
+systemctl --user enable --now antex.service
+systemctl --user status antex.service
+systemctl --user restart antex.service
+systemctl --user stop antex.service
+systemctl --user disable --now antex.service
+</code></pre>
+<p><strong>配对。</strong> 服务启动时把链接和终端 QR 打到 journal；运行中要新码时用
+<code>antex pair</code>（默认端口 42100，也可 <code>antex pair &lt;PORT&gt;</code> 或设
+<code>ANTEX_PAIR_URL</code>）。命令请求 <code>GET /api/experimental/pairing</code>：这个路由只接受
+loopback 客户端，向当前进程要一张新码，打印链接和二维码；二维码内容是
+<code>{"code","urls"}</code>，排除回环地址，App 的扫码器直接认。TUI 的 <code>/pair</code> 和官方
+<code>opencode pair</code> 走 <code>POST /api/pair</code>，返回 <code>{code, expires_in}</code>，再拿
+<code>GET /api/info.urls</code>（带 LAN/Overlay 地址）拼链接。要给特定网络生成码，用
+<code>antex pair --origin http://&lt;host&gt;:&lt;port&gt;</code>（可重复），或设
+<code>ANTEX_PAIR_ORIGIN</code>（逗号分隔）；CLI 优先于环境变量，环境变量优先于服务端
+返回的全部地址。配对码单次有效、十分钟过期；token 保存在
+<code>$ANTE_HOME/.antex-pairing.json</code>（0600），服务重启后继续有效，已配过的客户端
+不用重配。</p>
+<p><strong>边界。</strong> unit 只装 Linux 的 systemd user 版本，macOS 没有 systemd，仍用
+<code>antex serve</code> 或 launchd；从源码安装时把 <code>packaging/antex.service</code> 复制到
+<code>~/.config/systemd/user/antex.service</code>。一个 <code>antex</code> 进程只驱动一条 live 会话；
+TUI 和手机打开同一条会话时可以共用同一个常驻服务，切到不同会话会互相抢
+<code>live</code>，真多会话仍需 session 级 driver。</p>
 <h2 id="下一步"><a class="header" href="#下一步">下一步</a></h2>
 <p><strong>这里只放手上的活与开放问题；功能缺口（空框）看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单。</strong></p>
 <p><strong>思考档位（<code>/variants</code>）</strong></p>
@@ -666,7 +699,7 @@
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="pitfalls.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="mobile.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -680,7 +713,7 @@
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="pitfalls.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="mobile.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
