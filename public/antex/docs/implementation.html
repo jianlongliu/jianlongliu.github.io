@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-97d42898.js";
+            window.path_to_searchindex_js = "searchindex-2075830e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9c23b680.js"></script>
@@ -249,7 +249,7 @@
 <p><input disabled="" type="checkbox" checked=""> <strong>「未送达」标记（插嘴 / 排队的消息，模型读到没有）</strong> —— 递出去 ≠ 模型看见了：<code>Op::Steer</code> / <code>Op::UserInput</code> 只是<strong>递给</strong> Ante，<code>Evt::UserInput</code> 也只是 Ante <strong>收下</strong>（实测工具还在跑时就发），真正进上下文是<strong>下一个 step 开始</strong>那一下。所以 <code>session.inbox.delivered</code> 不再在提交时发：收 <code>Evt::UserInput</code> 只把该条记进 <code>Store::acked</code>，等 <code>session.step.started</code> 才发 <code>delivered</code>（<code>take_acked</code>）；<code>TurnEnd</code> 把仍没送到的（<code>take_steers</code>）按已送达收尾——否则角标会一直挂着。<code>flush_queue</code> 与 <code>PATCH …/inbox/{id}</code> 也只把持有时那条改成 <code>steer</code>（<strong>不</strong>算送达），「已交给 Ante 的改不回去」由此自洽。客户端在消息下方画一枚<strong>斜体 <code>Pending...</code></strong> 角标，队列 dock 从 <code>N queued</code> 改成 <code>N Pending... · 内容</code>（<code>routes/session/index.tsx</code>）。<strong>验证法（不必进 TUI）</strong>：<code>antex serve PORT</code> → <code>POST …/prompt</code>（<code>delivery: steer</code>）后立刻 <code>GET …/inbox</code> 应看到那条挂着；<code>ANTE_SHIM_TRACE</code> 里 <code>Evt::UserInput</code> 之后<strong>不能</strong>紧跟 <code>PUB session.inbox.delivered</code>，要等该轮的下一个 step。<strong>TUI 验证法</strong>：<code>script/tui_drive.py --send '8:请调用一次 Bash 跑 sleep 30，然后再汇报。\r' --send '22:插一句：结束后末尾加一行 END。\r'</code>，插嘴那条的角标应一直挂到 <code>sleep</code> 跑完、下一步开始</p>
 </li>
 <li>
-<p><input disabled="" type="checkbox" checked=""> <strong>多标签（session tabs）临时关掉</strong> —— opencode v2 的 session tabs 要服务端<strong>同时</strong>驱动多条会话：切标签就是切会话，而垫片只有一条 Ante 连接（<code>Ante.live</code>），多标签一「同步」（客户端会替每个标签预取 message / pending / permission）就互相抢会话，界面整个乱掉。真做得让垫片并发驱动多会话，代价不合算，<strong>先临时关掉</strong>（摘掉入口而已，真开发多标签挂在「状态」的待定里）：<code>~/.config/opencode/cli.json</code> 里 <code>tabs.mode = "off"</code>（herdr 里本来就是 auto→关，现在哪都一样，切会话走 <code>/sessions</code> 或 quick slot）</p>
+<p><input disabled="" type="checkbox" checked=""> <strong>多标签（session tabs）临时关掉</strong> —— 垫片现在按会话建独立 Ante runtime，多会话可以并发；但 opencode 的 tabs 仍被强制关闭：每个标签会预取所有会话的 message / pending / permission，客户端状态同步还没按多 runtime 验证。入口留在 <code>~/.config/opencode/cli.json</code> 的 <code>tabs.mode = "off"</code>；要开先理清客户端预取行为</p>
 </li>
 <li>
 <p><input disabled="" type="checkbox" checked=""> <strong>Ante 做不了的入口从界面里摘掉</strong> —— 见 <a href="client-patches.html">client-patches.md</a></p>
@@ -303,7 +303,13 @@
 </ul>
 </li>
 <li>
-<p><input disabled="" type="checkbox" checked=""> <strong><code>/compact</code> 压缩</strong> —— <code>POST …/compact</code> → Ante 的 <strong><code>Op::Compact</code></strong>（真压缩，不是假动作）。<strong>Ante 不用 <code>CompactStart/CompactEnd</code> 报进度</strong>（那只在真做了缩减时才发），日常走 <strong><code>InfoBlockStart</code>/<code>InfoBlockAppend</code>（id 以 <code>compact</code> 开头）</strong> → 映射成 <code>compaction.started/delta/ended</code>；另补 <strong>inbox 握手</strong>（<code>enqueued</code>+<code>delivered</code>），否则客户端把队列项一直挂在底部不落正文。实测：Ante 回「Context is already within budget; nothing to compact.」，UI 出 <code>Compaction</code> 块</p>
+<p><input disabled="" type="checkbox" checked=""> <strong><code>/compact</code> 与自动压缩</strong> —— <code>POST …/compact</code> → Ante 的 <strong><code>Op::Compact</code></strong>（真压缩，不是假动作）。Ante 0.4 用 <strong><code>Evt::CompactStart</code> / <code>CompactEnd{summary}</code></strong> 报进度：<code>Some</code> 写 <code>compaction.ended</code>，<code>None</code> 写 <code>compaction.failed</code>；没有内容可压时 Ante 发一条 <code>Info</code>（headline 含 <code>nothing to compact</code>），同样开/闭一行。<strong><code>reason</code> 按本进程是否收到过客户端 <code>/compact</code> 请求区分 <code>manual</code> / <code>auto</code></strong>；自动压缩完全由 Ante 后端按模型 catalog 的 <code>compact_at</code>（默认 <code>context_limit</code> 的 90%）触发，垫片不自己发起。另补 <strong>inbox 握手</strong>（<code>enqueued</code>+<code>delivered</code>），否则客户端把队列项一直挂在底部不落正文。</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>多会话 runtime 与资源上限</strong> —— 每条活跃会话一个 <code>ante serve --stdio</code>；<code>ANTEX_MAX_RUNTIMES</code> 默认 8，达到上限先回收最久空闲的 runtime，全忙时 prompt 回 429；空闲回收 <code>ANTEX_RUNTIME_IDLE_SECS</code> 默认 1800 秒。<code>/api/health</code> 把 shared 连接与每个 runtime 的 link 聚合成 <code>degraded</code> / <code>ante.runtimes</code>。</p>
+</li>
+<li>
+<p><input disabled="" type="checkbox" checked=""> <strong>SSE 游标与消息 ledger</strong> —— <code>/api/event</code> 每帧带单调递增的 SSE id，环形缓冲 1024 帧；带 <code>Last-Event-ID</code> 重连按游标补发，跨进程的旧游标按新连接重放。已接受 prompt 的幂等收据持久化在 <code>~/.local/state/antex/message-ledger.json</code>（24 小时、4096 条上限），重启后同 message id 返回原回执。</p>
 </li>
 <li>
 <p><input disabled="" type="checkbox" checked=""> <strong>客户端实际调用的接口全覆盖</strong> —— 对照一次完整使用过程收集到的 <strong>32 条请求</strong>，补齐了原先漏掉的 9 个：<code>/api/form</code>、<code>/api/shell</code>（GET+POST）、<code>/api/reference</code>、<code>/api/integration</code>、<code>/api/project</code>（<strong>裸数组</strong>，同 <code>/api/config</code>）、<code>/api/mcp/resource</code>（<code>{resources,templates}</code>）、<code>/api/vcs/base</code>（<code>data: null</code>）、<code>/api/vcs/diff</code>、<code>/api/experimental/session/{id}/terminal</code>（<code>{data}</code>）。Ante 没有这些数据，<strong>但形状严格照 schema</strong>——原先落到通用 fallback，它多带一个 <code>info</code> 字段，恰好违反这些路由的 <code>additionalProperties:false</code>，客户端会把整个响应校验掉、面板<strong>静默为空</strong></p>
@@ -414,7 +420,7 @@
 </ul>
 <h3 id="未完成项的验证法"><a class="header" href="#未完成项的验证法">未完成项的验证法</a></h3>
 <p><strong>不在这张表里了</strong>：遗弃项不用验（Ante 没有这个概念），待定项不用验（没做就是没做）。判断某个入口该不该留在界面上，看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的「状态」清单，再用 <a href="client-patches.html">client-patches.md</a> 的验收法复核一次即可。</p>
-<p><strong>待定现在只剩三条，都在 README 的「待定与遗弃」里</strong>：真多标签（要先证 Ante 能并发驱动多会话）、<code>/fork</code>（op 齐了、界面还没接）、会话内 <code>/cd</code> 的退化方案（<code>/cd</code> 本身已经会明确报错）。</p>
+<p><strong>待定现在只剩三条，都在 README 的「待定与遗弃」里</strong>：真多标签（垫片已按会话建独立 runtime，剩下客户端 tabs 的预取与状态同步）、<code>/fork</code>（op 齐了、界面还没接）、会话内 <code>/cd</code> 的退化方案（<code>/cd</code> 本身已经会明确报错）。</p>
 <p><strong>待办（Todo）2026-11-02 从「没做」转正</strong>，见上面实现清单那条——它原先被误判成只差改名，实际还要在 <code>StartSession</code> 里要工具。</p>
 <h2 id="审批"><a class="header" href="#审批">审批</a></h2>
 <p>Ante 暂停时（<code>TurnPause{Approval}</code>）垫片发 <code>permission.asked</code>，TUI 弹窗；用户在 TUI 里选
@@ -475,9 +481,8 @@ loopback 客户端，向当前进程要一张新码，打印链接和二维码�
 不用重配。</p>
 <p><strong>边界。</strong> unit 只装 Linux 的 systemd user 版本，macOS 没有 systemd，仍用
 <code>antex serve</code> 或 launchd；从源码安装时把 <code>packaging/antex.service</code> 复制到
-<code>~/.config/systemd/user/antex.service</code>。一个 <code>antex</code> 进程只驱动一条 live 会话；
-TUI 和手机打开同一条会话时可以共用同一个常驻服务，切到不同会话会互相抢
-<code>live</code>，真多会话仍需 session 级 driver。</p>
+<code>~/.config/systemd/user/antex.service</code>。antex 为每个会话建独立 Ante 连接，
+TUI 和手机可以停在不同会话上并发跑；一条对话只报一个公开 id（<code>client_ids.json</code> 记录客户端 id → 存档 id，<code>client_id.txt</code> 是存档目录里的副本；没有映射时用存档 id），两端从列表打开同一行即可。</p>
 <h2 id="下一步"><a class="header" href="#下一步">下一步</a></h2>
 <p><strong>这里只放手上的活与开放问题；功能缺口（空框）看 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单。</strong></p>
 <p><strong>思考档位（<code>/variants</code>）</strong></p>
@@ -689,7 +694,7 @@ TUI 和手机打开同一条会话时可以共用同一个常驻服务，切到�
 <p><strong>发版一条线</strong>：改 <code>PKGBUILD</code> 的 <code>pkgver</code>（日期 + 当日序号）→ 提交 → 打<strong>同名</strong> tag 推上去（流程见 <code>repo-workflow</code>）。</p>
 <p><strong>已发布</strong>：<code>.6</code>（prompt 请求体上限 2MB → 32MB、「做不了的入口」两层钉死、附件被丢时说出来）→ <code>2026.10.02</code>（五条命令放开，见上）→ <code>2026.10.03</code>（<code>ante-sdk</code> 0.2.7；模型兜底改读 <code>settings.json</code>）→ <code>2026.10.03.2</code>（恢复会话时提问落位）→ <code>2026.10.05</code>（启动自检按版本系列判）→ <code>2026.10.13</code>（<code>ante-sdk</code> 0.2.10、上游 opencode 2.0.26）→ <code>2026.10.15</code>（<code>/connect</code> 转正、侧栏额度面板；顺带修了 CI 的 ring + LTO + lld 链接失败）→ <code>2026.10.15.3</code>（上游 opencode 2.0.29；垫片喂进界面的文案全改英文、启动自检中英双语）。过去列在缺口里的中断收尾、多轮消息落位、会话列表、agent 切换、<code>/compact</code>、恢复旧会话后继续对话都已实现并实测。</p>
 <p>要接着做，就挑 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a>「状态」清单里 <strong>空框</strong> 的那几条（会话内 <code>/cd</code> 的退化方案、真多标签）；<strong>带删除线</strong> 的一条都别再提议——Ante 底层没有那些概念。</p>
-<p><strong>已知瑕疵（不影响使用）</strong>：TUI 新建会话时 id 是<strong>客户端本地发号</strong>的（<code>packages/tui/src/component/prompt/index.tsx</code> 的乐观创建），Ante 那边则按自己的 id 另建一条同格式目录。于是刚建的会话在重启前只以客户端 id 存在于内存里（本进程内就按它跟踪），重启后要从列表里按 Ante 的 id 恢复——内容一直在 Ante 那条目录里，不会丢，两个 id 也不会互相冒充。</p>
+<p><strong>两套 id 的边界</strong>：TUI 新建会话时 id 由客户端本地发号（<code>packages/tui/src/component/prompt/index.tsx</code> 的乐观创建），Ante 在 <code>SessionStart</code> 里另给存档 id。垫片在 <code>SessionStart</code> 把客户端 id → 存档 id 写进 <code>~/.ante/sessions/client_ids.json</code>（0600，纯 JSON，可手工修复），并在存档目录出现后回填 <code>client_id.txt</code>；<code>hydrate_aliases</code> 启动时加载索引，<code>public_id_for</code> / <code>archive_for_id</code> 双向解析。没有映射的旧会话用存档 id 作为公开 id，两端从列表打开同一行即可。</p>
 
                     </main>
 

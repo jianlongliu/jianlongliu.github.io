@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-97d42898.js";
+            window.path_to_searchindex_js = "searchindex-2075830e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9c23b680.js"></script>
@@ -181,8 +181,9 @@
 <p>antex 兼容官方 OpenCode Android 客户端 <code>ai.opencode.mobilecode</code>，不需要改 App。
 手机和 TUI 是同一个常驻 antex server 的两个客户端：它们共用同一条 live Ante
 会话，消息、流式输出、工具审批、AskUser 表单和附件都走同一套 v2 HTTP/SSE 协议。</p>
-<p>没有 antex 账号，也没有 antex 中转：App 直接连你机器上的 <code>42100</code>，网络可以是
-同一局域网、Tailscale 或 ZeroTier。</p>
+<p>没有 antex 账号，提示词也不经过 antex 中转：App 直接连你机器上的 <code>42100</code>，网络可以是
+同一局域网、Tailscale 或 ZeroTier。系统推送通知走 OpenCode 官方 relay，内容由手机
+自己的密钥做端到端加密（见「推送通知」）。</p>
 <h2 id="快速连接"><a class="header" href="#快速连接">快速连接</a></h2>
 <p>前置：Ante 已安装；antex 包已安装；手机 Android 13+。</p>
 <pre><code class="language-sh"># 1. 常驻服务（已 enable 的机器可跳过）
@@ -232,12 +233,56 @@ firewall-cmd --zone=public --query-port=42100/tcp
 <li>列出/恢复会话、选择新会话目录。</li>
 <li><code>fork</code> 当前会话（或本进程发送过的边界）。</li>
 <li>断线重连；token 持久化。</li>
+<li>自动压缩：Ante 后端按 <code>compact_at</code>（默认 90% 上下文）触发；手机和 TUI 看到同一个 Compaction 块。手机也可以用 compact 按钮手动触发 <code>/compact</code>。</li>
+<li>系统通知：回合完成、工具审批、AskUser 问题；审批通知可直接 Allow / Deny，服务端能给出保存范围时还有 Always（需在 App 里打开通知）。</li>
+</ul>
+<h2 id="会话-id-与手动修复"><a class="header" href="#会话-id-与手动修复">会话 id 与手动修复</a></h2>
+<p><code>~/.ante/sessions/client_ids.json</code> 是客户端 id → Ante 存档 id 的持久索引（0600，
+纯 JSON）。新会话在 <code>SessionStart</code> 时就写入，不依赖 Ante 的存档目录是否已经建好；
+<code>sessions/&lt;archive&gt;/client_id.txt</code> 是同一对 id 的副本。列表、<code>GET /api/session/{id}</code>
+和推送都优先使用客户端 id，所以重启后手机和 TUI 仍指向同一条会话。</p>
+<p>映射丢失或写错时，手工补一行即可（键是客户端 id，值是存档 id）：</p>
+<pre><code class="language-json">{"ses_client_example": "ses_01M9EXAMPLEARCHIVE"}
+</code></pre>
+<p>保存后下一次列表/查询就会读取；如果服务还在旧版本，重启一次让新代码生效。删除会话时索引项会
+自动移除。</p>
+<h2 id="推送通知"><a class="header" href="#推送通知">推送通知</a></h2>
+<p>App 打开通知后，会通过 <code>/api/experimental/push</code> 注册一个 relay 回调和它自己的
+P-256 公钥。服务端按 <code>ECDH(P-256) → HKDF-SHA256 → AES-256-GCM</code> 封装通知，只把
+密文投到 OpenCode 官方 relay：</p>
+<ul>
+<li><code>https://opencode-notify-relay.anomalyco.workers.dev</code></li>
+<li><code>https://notify.dev.opencode.ai</code></li>
+</ul>
+<p>只接受这两家的 <code>/v2/notify/&lt;token&gt;</code> https 回调，其他地址注册会返回 400。antex 不保存
+手机的推送 token，也不需要 antex 账号。</p>
+<p>级别是 <code>all</code> / <code>attention</code> / <code>none</code>：</p>
+<ul>
+<li>设备默认级别、单设备单会话级别、全局会话级别，优先级从具体到宽泛。</li>
+<li><code>attention</code> 只收审批和问题；<code>none</code> 静音；<code>paused</code> 可单独暂停一台设备或全部。</li>
+<li>审批通知在能给出保存范围时带 Allow / Always / Deny 动作，否则只带 Allow / Deny；回合完成和 AskUser 通知只打开对应会话。</li>
+<li>设备、铃铛和暂停状态存在 <code>~/.local/state/antex/push.json</code>（0600）。设
+<code>ANTEX_PUSH_STATE=off</code> 可完全关闭推送注册与投递。</li>
+</ul>
+<p>通知内容只包含会话标题、结果/审批摘要和少量结构化字段；过大的字段会被截断并标记
+<code>truncated</code>。</p>
+<p>自动化测试覆盖注册、加密回环和路由；实际 relay 投递已在 Pixel 9 Pro XL 真机验证（通知权限与官方 relay 均可用）。审批通知里的 Allow / Always / Deny 会直接回传到本服务。</p>
+<h2 id="资源与并发"><a class="header" href="#资源与并发">资源与并发</a></h2>
+<ul>
+<li>每个活跃会话有一个独立的 <code>ante serve --stdio</code>。默认最多同时保留 8 个
+（<code>ANTEX_MAX_RUNTIMES</code>）；达到上限时先回收最久空闲的 runtime。</li>
+<li>空闲 30 分钟回收（<code>ANTEX_RUNTIME_IDLE_SECS</code>，设为 <code>0</code> 关闭）。正在跑的回合、排队
+中的提示词和运行中的 shell 不会被回收。</li>
+<li>所有 runtime 都忙且达到上限时，新 prompt 返回 429，不会悄悄超出上限。</li>
 </ul>
 <h2 id="注意事项"><a class="header" href="#注意事项">注意事项</a></h2>
 <ul>
-<li>一个 antex server 只驱动一条 live 会话。TUI 和手机打开<strong>同一条</strong>会话时可以
-实时同步；切到不同会话会互相抢 <code>live</code>。真正的多会话并发需要 session 级
-driver，当前不支持。</li>
+<li>每个会话有独立的 Ante 连接，TUI 和手机可以各开各的会话并发跑；打开<strong>同一条</strong>
+会话时消息、流式输出、审批和提问实时同步。</li>
+<li>会话列表对一条对话只报一个公开 id：知道客户端 id 就用它，否则用 Ante 存档 id。
+两端都从列表打开同一行，就不会出现“同一会话两个名字、互相看不到直播事件”。
+这个公开 id 由 <code>~/.ante/sessions/client_ids.json</code> 持久化，存档目录的 <code>client_id.txt</code>
+是副本；服务重启后仍按它恢复。</li>
 <li>不要同时开两个 antex 进程（例如 TUI 的 41999 和手机服务的 42100）跑同一条
 会话：它们各有自己的 Ante 连接和 SSE，手机能靠 REST 补读磁盘，TUI 不会实时
 看到手机回复。让 TUI 连 <code>42100</code> 即可。</li>
