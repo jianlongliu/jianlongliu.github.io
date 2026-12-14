@@ -12,8 +12,9 @@
 # `git show site/landing:site/index.html` and does not care which branch
 # the Xe working tree is on.
 #
-# The script only writes public/. Review `git status --short public/`,
-# then commit and push; the Pages workflow deploys it.
+# The same script runs in .github/workflows/sync-project-pages.yml when a
+# project repository dispatches the sync-project-pages event. When run locally,
+# review `git status --short public/`, then commit and push.
 set -euo pipefail
 
 ROOT=$(git rev-parse --show-toplevel)
@@ -105,7 +106,8 @@ if 'Source: https://github.com/jianlongliu/Xe/blob/site/landing/site/index.html'
 path.write_text(text)
 PY
   clean_target "$ROOT/public/xe"
-  install -D -m 0644 "$tmp" "$ROOT/public/xe/index.html"
+  mkdir -p "$ROOT/public/xe"
+  install -m 0644 "$tmp" "$ROOT/public/xe/index.html"
   rm -f -- "$tmp"
   say '   public/xe/index.html'
 }
@@ -114,10 +116,10 @@ sync_antex() {
   say '== antex'
   if ((BUILD)); then
     if [[ -f $ANTEX_DIR/website/docs/book.toml ]] && ! command -v mdbook >/dev/null 2>&1; then
-      say '   mdbook missing; using the existing website/build'
-    elif ! build_with_backup "$ANTEX_DIR"; then
-      say '   using the existing website/build'
+      die "mdbook is required to build $ANTEX_DIR/website; install it or pass --no-build"
     fi
+    build_with_backup "$ANTEX_DIR" ||
+      die "build failed in $ANTEX_DIR/website; refusing to sync a stale build"
   fi
   [[ -f $ANTEX_DIR/website/build/index.html ]] || die "missing $ANTEX_DIR/website/build/index.html"
   clean_target "$ROOT/public/antex"
@@ -128,15 +130,17 @@ sync_antex() {
 
 sync_ventox() {
   say '== ventox'
-  if ((BUILD)) && ! build_with_backup "$VENTOX_DIR"; then
-    say '   using the existing website/build'
+  if ((BUILD)); then
+    build_with_backup "$VENTOX_DIR" ||
+      die "build failed in $VENTOX_DIR/website; refusing to sync a stale build"
   fi
   [[ -f $VENTOX_DIR/website/build/index.html ]] || die "missing $VENTOX_DIR/website/build/index.html"
   clean_target "$ROOT/public/ventox"
   mkdir -p "$ROOT/public/ventox"
   cp -a "$VENTOX_DIR/website/build/." "$ROOT/public/ventox/"
-  sed -i 's|https://jianlongliu.github.io/vento/|https://jianl.dev/ventox/|g' \
+  sed -i.bak 's|https://jianlongliu.github.io/vento/|https://jianl.dev/ventox/|g' \
     "$ROOT/public/ventox/index.html" "$ROOT/public/ventox/zh.html"
+  rm -f "$ROOT/public/ventox/index.html.bak" "$ROOT/public/ventox/zh.html.bak"
   say '   public/ventox/ (canonical -> https://jianl.dev/ventox/)'
 }
 

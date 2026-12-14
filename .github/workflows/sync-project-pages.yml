@@ -1,0 +1,103 @@
+# Rebuild the project pages under public/ from their source repositories.
+#
+# antex, vento and Xe dispatch the sync-project-pages event after a website
+# change; the payload names the page to sync. workflow_dispatch accepts the same
+# value manually. The commit is made with GITHUB_TOKEN, so gh-pages.yml is
+# dispatched explicitly afterwards.
+name: Sync project pages
+
+on:
+  repository_dispatch:
+    types: [sync-project-pages]
+  workflow_dispatch:
+    inputs:
+      page:
+        description: antex, ventox, xe, or all
+        required: false
+        default: all
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-project-pages
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook
+
+      - name: Clone project sources
+        env:
+          PAGE: ${{ github.event.client_payload.page || github.event.inputs.page || 'all' }}
+        run: |
+          set -euo pipefail
+          case "$PAGE" in
+            all | antex | ventox | xe) ;;
+            *)
+              echo "unknown page: $PAGE" >&2
+              exit 2
+              ;;
+          esac
+
+          mkdir -p "$HOME/Projects"
+          clone_antex() {
+            git clone --depth 1 https://github.com/jianlongliu/antex.git "$HOME/Projects/antex"
+          }
+          clone_ventox() {
+            git clone --depth 1 https://github.com/jianlongliu/vento.git "$HOME/Projects/ventox"
+          }
+          clone_xe() {
+            git clone --depth 1 --branch site/landing https://github.com/jianlongliu/Xe.git "$HOME/Projects/Xe"
+          }
+
+          case "$PAGE" in
+            all)
+              clone_antex
+              clone_ventox
+              clone_xe
+              ;;
+            antex) clone_antex ;;
+            ventox) clone_ventox ;;
+            xe) clone_xe ;;
+          esac
+
+      - name: Sync pages
+        env:
+          PAGE: ${{ github.event.client_payload.page || github.event.inputs.page || 'all' }}
+        run: |
+          set -euo pipefail
+          if [[ "$PAGE" == all ]]; then
+            ./scripts/sync-project-pages.sh
+          else
+            ./scripts/sync-project-pages.sh "$PAGE"
+          fi
+
+      - name: Commit and push
+        env:
+          PAGE: ${{ github.event.client_payload.page || github.event.inputs.page || 'all' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$(git status --porcelain public/)" ]]; then
+            echo "project pages are already up to date"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/
+          git commit -m "site: sync ${PAGE} pages"
+          git pull --rebase origin main
+          git push
+
+          # A push made with GITHUB_TOKEN does not start gh-pages.yml.
+          gh workflow run gh-pages.yml --ref main
