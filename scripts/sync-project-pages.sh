@@ -5,7 +5,7 @@
 #   ./scripts/sync-project-pages.sh --no-build      # copy the existing builds
 #   ./scripts/sync-project-pages.sh xe antex        # only these
 #
-# Source repos default to ~/Projects/{Xe,antex,ventox}; override with
+# Source repos default to ~/Projects/{Xe,antex,vento}; override with
 # XE_DIR, ANTEX_DIR or VENTOX_DIR.
 #
 # Xe lives on the site/landing branch, so the script reads it with
@@ -20,7 +20,7 @@ set -euo pipefail
 ROOT=$(git rev-parse --show-toplevel)
 XE_DIR=${XE_DIR:-$HOME/Projects/Xe}
 ANTEX_DIR=${ANTEX_DIR:-$HOME/Projects/antex}
-VENTOX_DIR=${VENTOX_DIR:-$HOME/Projects/ventox}
+VENTOX_DIR=${VENTOX_DIR:-$HOME/Projects/vento}
 BUILD=1
 PAGES=()
 

@@ -53,7 +53,7 @@ jobs:
             git clone --depth 1 https://github.com/jianlongliu/antex.git "$HOME/Projects/antex"
           }
           clone_ventox() {
-            git clone --depth 1 https://github.com/jianlongliu/vento.git "$HOME/Projects/ventox"
+            git clone --depth 1 https://github.com/jianlongliu/vento.git "$HOME/Projects/vento"
           }
           clone_xe() {
             git clone --depth 1 --branch site/landing https://github.com/jianlongliu/Xe.git "$HOME/Projects/Xe"
