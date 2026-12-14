@@ -10,10 +10,11 @@
 
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f4f3ee">
+        <meta name="theme-color" content="#f4f4f0">
 
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -27,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/antex-e837bbbf.css">
+        <link rel="stylesheet" href="theme/antex-26092644.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-2075830e.js";
+            window.path_to_searchindex_js = "searchindex-97b0c5a5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-9c23b680.js"></script>
+        <script src="toc-a421b799.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -232,7 +233,7 @@
 <p><strong>启动自检是双语</strong>（它只进日志与 <code>serve</code> 的 stdout）：中文那行在前、<code>self-check:</code> 那行在后，两边同义，见 <code>src/main.rs</code> 的 <code>ante_selfcheck</code>。</p>
 <p><strong>改文案的注意</strong>：① 面板按 36 列排版（<code>quota.rs</code> 的 <code>WIDTH</code>），英文标签更长，改完要跑一次 PTY 探针看换行；② <code>display_width</code> 那套「CJK 算两列」留着——面板上仍可能贴出接口回的中文错误详情；③ 只改文案不动逻辑：客户端判「有没有数据」看的是 <code>available</code> 字段，不解析文字；④ 两处测试断言跟着文案走（<code>the_answer_reads_back_as_the_user_would_say_it</code>、<code>a_dropped_attachment_says_so_in_the_message</code>）。</p>
 <h2 id="屏蔽做不了的入口"><a class="header" href="#屏蔽做不了的入口">屏蔽做不了的入口</a></h2>
-<p>Ante 没有 VCS/diff、分享、PTY（<strong>MCP 与 undo/redo 已于 2026-10-22 转正</strong>，不再属于这类）。垫片对这些一律答 <strong>200 + 空</strong>（落进通用 fallback 也是 200），<strong>不报错</strong>——所以它们的坏法是「点了没反应」或空面板，不是弹错误框。这类入口分四层摘：</p>
+<p>Ante 没有 VCS/diff、分享、PTY（<strong>MCP 与 undo/redo 已于 2026-10-22 转正</strong>，不再属于这类）。TUI 对这些入口仍靠客户端补丁摘除；垫片<strong>不再用 200 空兜底</strong>——未知 GET 现在回 404，TUI 真正依赖的空读（如 <code>/api/config/shell</code>）是显式路由。Rune 的 VCS/PTY 是真实功能，不在 TUI 黑名单之列。这类入口分四层摘：</p>
 <p><strong><code>/connect</code> 不在其列</strong>（2026-10-14 起）：垫片接了 integration 接口与供应商登录，命令从黑名单里撤掉了。<strong>唯一还挂在「Ante 没有」上的登录</strong>是 Anthropic 订阅——它的按钮照样在，点了会明确报「还没实现」，不是静默。</p>
 <div class="table-wrapper">
 <table>
@@ -259,7 +260,7 @@
   "keybinds": { "session.background": "none", "terminal.toggle": "none", "terminal.select": "none", "terminal.close": "none" }
 }
 </code></pre>
-<p>⚠ <strong>靠文件的那两层丢了就回面板</strong>（症状：<code>/diff</code>、<code>/plugins</code>、<code>/btw</code> 重新出现在面板里，<code>&lt;leader&gt;t</code>、<code>&lt;leader&gt;u</code> 这些键又活了）⇒ 文件里要有，垫片（<code>.6</code> 起）也把它们钉住。<strong><code>keybinds</code> 那层不是装饰</strong>：<code>config/keybind.ts</code> 给 <code>terminal.toggle/select/close</code>、<code>session.background</code> 都配了默认键（<code>&lt;leader&gt;t/down/up</code>、<code>ctrl+b</code>），而客户端补丁的黑名单只把它们从<strong>面板</strong>里摘掉，<strong>按键照样触发</strong>——那些请求垫片一律答 200 + 空，点了就是静默无反应。</p>
+<p>⚠ <strong>靠文件的那两层丢了就回面板</strong>（症状：<code>/diff</code>、<code>/plugins</code>、<code>/btw</code> 重新出现在面板里，<code>&lt;leader&gt;t</code>、<code>&lt;leader&gt;u</code> 这些键又活了）⇒ 文件里要有，垫片（<code>.6</code> 起）也把它们钉住。<strong><code>keybinds</code> 那层不是装饰</strong>：<code>config/keybind.ts</code> 给 <code>terminal.toggle/select/close</code>、<code>session.background</code> 都配了默认键（<code>&lt;leader&gt;t/down/up</code>、<code>ctrl+b</code>），而客户端补丁的黑名单只把它们从<strong>面板</strong>里摘掉，<strong>按键照样触发</strong>——那些请求现在会收到 404，不再是静默 200。</p>
 <p><strong>不摘的</strong>：<code>/cd</code>、<code>/editor</code>、<code>/timeline</code>、<code>/variants</code>、<code>/themes</code>、<code>/settings</code>、<code>/debug</code>、<code>/open</code>、<code>/sessions</code>——要么纯客户端、要么垫片答得出真数据；<code>/cd</code> 现在会明确报「Ante 没有换目录接口」而不是静默；<strong><code>/variants</code> 有真实现了</strong>（垫片把模型档位梯子报进 <code>/api/model</code> 的 <code>variants</code>，选中后落到 Ante 的 effort，见 <a href="implementation.html">implementation.md</a>「思考档位」）。</p>
 <p><strong>验收</strong>：进 TUI 敲 <code>/un</code>、<code>/for</code>、<code>/up</code> 应全是 <code>No matching commands</code>，而 <strong><code>/mcps</code> 应该能打开</strong>（列出的服务器来自 Ante，见 <a href="implementation.html">implementation.md</a>「MCP 服务器」；没有配置服务器时显示 <code>No items available</code>）；<code>/</code> 列表里<strong>应该</strong>能看到 <code>undo</code> <code>redo</code>（回溯已转正），不该出现 <code>share</code> <code>unshare</code> <code>fork</code> <code>worktrees</code> <code>terminal</code> <code>update</code>（这些走客户端补丁的黑名单，与配置文件无关）。<strong>靠 <code>cli.json</code> 那两层摘的</strong>（<code>/di</code>、<code>/pl</code>、<code>/btw</code>）同样不该出现，只是它们不在补丁黑名单里——文件里那批 <code>-opencode.*</code> 一旦丢了就回到面板，见上一节的 ⚠。<strong>已转正</strong>（2026-10-02）：<code>/rename</code>、<code>/copy</code>、<code>/export</code>、<code>/stats</code>、<code>/skills</code> 四处屏蔽都撤了，<code>/</code> 列表里<strong>应该</strong>能看到它们，点进去有真效果（见 <a href="implementation.html">implementation.md</a> 那五条）。<strong><code>/connect</code> 同日转正</strong>（2026-10-14）：<code>/</code> 列表里能看到，选中后应弹出 <code>Connect an integration</code>，<code>Popular</code> 里第一屏就是 <code>OpenAI Subscription</code> / <code>Antix OAuth</code>，已连着凭证的行带 <code>✓</code>（env key 显示 <code>$NAME</code>，<code>auth/api_keys.json</code> 里的另算一条）。<strong>PTY 验收法</strong>：<code>uv run --with pyte script/tui_drive.py --cmd "./target/release/antex" --send '7:/connect' --send '9:\r' --after 5</code>（第一次回车是提交斜杠命令、第二次才是选中 integration）。</p>
 <h2 id="客户端现状本机"><a class="header" href="#客户端现状本机">客户端现状（本机）</a></h2>

@@ -10,10 +10,11 @@
 
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f4f3ee">
+        <meta name="theme-color" content="#f4f4f0">
 
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -27,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/antex-e837bbbf.css">
+        <link rel="stylesheet" href="theme/antex-26092644.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-2075830e.js";
+            window.path_to_searchindex_js = "searchindex-97b0c5a5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-9c23b680.js"></script>
+        <script src="toc-a421b799.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -428,6 +429,12 @@
 转成 Ante 的 <code>Accept</code> / <code>AcceptAlways</code> / <code>Deny</code> 发 <code>ApprovalResponse</code>。</p>
 <p>Ante 的权限模式由环境变量决定：<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>（默认 <code>auto</code>）。
 要测审批弹窗用 <code>strict</code>——<code>auto</code> 下多数命令被判定为「可证明安全」直接放行。</p>
+<h2 id="安全边界附件与-origin"><a class="header" href="#安全边界附件与-origin">安全边界（附件与 Origin）</a></h2>
+<ul>
+<li><strong><code>file://</code> 附件</strong>：只允许会话目录（<code>meta.dir</code> / <code>dir_for</code>）和临时目录（<code>$TMPDIR</code>，含 uploads 与 paste cache）。路径先 canonicalize，再要求落在这些根内；<code>.ssh</code> / <code>.aws</code> / <code>.gnupg</code> / <code>.config</code> / <code>.ante</code> / <code>.kube</code> / <code>.docker</code> / <code>.password-store</code> / <code>keychains</code> / <code>id_rsa</code> / <code>id_ed25519</code> / <code>.env*</code> 一律拒绝。要加根：<code>ANTEX_ATTACHMENT_ROOTS=/a:/b</code>；完全放开：<code>ANTEX_ALLOW_ANY_FILE_ATTACHMENT=1</code>。被拒的附件会以 <code>[attachment not sent: …]</code> 进消息并打日志。</li>
+<li><strong><code>fs/write</code></strong>：只写 <code>$TMPDIR/uploads</code>，逐级创建父目录并拒绝 symlink；越界或符号链接回 <code>400</code>。</li>
+<li><strong>Origin</strong>：带 <code>Origin</code> 的请求只放行 loopback、私有网段、本机 hostname 和 <code>ANTEX_ALLOWED_ORIGINS</code>（逗号分隔）；公网域名和 <code>null</code> 回 <code>403</code>。TUI、手机、curl 不带 <code>Origin</code>，不受影响。</li>
+</ul>
 <h2 id="遥测"><a class="header" href="#遥测">遥测</a></h2>
 <p><strong>antex 已禁止遥测：自身没有埋点，且强制关闭所有 Ante 子进程的 OTLP 导出。</strong></p>
 <p>所有 <code>ante</code> 子进程都显式带 <code>ANTE_TELEMETRY=off</code>，不依赖调用环境：</p>
@@ -448,7 +455,7 @@
 <li><strong>肉眼验收要加 <code>--print-logs --log-level debug</code></strong>——客户端抛异常只弹一个小 toast，正文里什么都不显示，「没反应」多半是它。</li>
 <li><strong>TUI 自动化验收用 PTY + pyte 探针</strong>：<code>script/tui_drive.py</code> 驱动客户端——<code>--send '18:文本\r'</code> 按<strong>绝对秒数</strong>发键（<code>\r</code> 提交、<code>\n</code> 换行、<code>\e</code> 转义），<code>--after</code> 是最后一次发键后再等多久，<code>--dump</code> 把最终屏文本写文件（不写就只打印；屏上空白行会被滤掉）。<strong>本机没装 tmux</strong>；<code>uv</code> 已装（本机那条 <code>shot-home.py</code> / <code>tui_drive.py</code> 直接 <code>uv run --with pyte …</code> 就能跑）——不想用 uv 时另起一次性 venv：<code>python3 -m venv /tmp/tuivenv &amp;&amp; /tmp/tuivenv/bin/pip install -i https://pypi.tuna.tsinghua.edu.cn/simple pyte</code>，再用 <code>/tmp/tuivenv/bin/python script/tui_drive.py …</code>。表单渲染、<code>AskUser</code> 作答、首页版本号都是这么验的。</li>
 <li><strong>接口级验证不必进 TUI</strong>：<code>antex serve PORT</code> 后直接 <code>curl</code>，逐条对着「实现清单」的验证法做。</li>
-<li><strong>重新出首页截图</strong>（README 顶部那张）：<code>uv run --with pyte script/shot-home.py --cmd "./target/release/antex 41994" --out docs/home.png</code>（<code>uv</code> 已装，直接跑；不用 uv 就走上条的一次性 venv：<code>/tmp/tuivenv/bin/python</code>）。<strong>用 <code>env -i … ANTE_HOME=&lt;空目录&gt;</code> 起一个干净环境</strong>：垫片按「有凭证」筛模型列表，环境里带着 <code>DEEPSEEK_API_KEY</code> 之类就画上模型名，而这张图只该有 <code>Auto</code>（完整命令见 README 那条 caption）。它跑 PTY、用 pyte 把屏幕（含 24 位色）还原出来，再交给 ImageMagick 的 Pango 渲染；字体取 ghostty 的 <code>GoogleSansCode Nerd Font Mono</code>，底色取 <code>ghostty +show-config</code>（TUI 把页面底色留给终端，硬编码就会跟真实观感对不上）。<strong>方块字要贴死</strong>：<code>-interline-spacing</code> 默认 <code>-4</code>（负值收掉行缝），否则 logo 会出现横纹。<strong>另一个坑</strong>：pyte 的 24 位色是<strong>不带 <code>#</code> 的裸十六进制</strong>（<code>ffffff</code>），当成颜色名解析会全部落空、整张图退化成单色——看着像「主题没生效」，其实是解析写错了。</li>
+<li><strong>重新出首页截图</strong>（showcase 那张）：<code>uv run --with pyte script/shot-home.py --cmd "./target/release/antex 41994" --out website/assets/home.png</code>（<code>uv</code> 已装，直接跑；不用 uv 就走上条的一次性 venv：<code>/tmp/tuivenv/bin/python</code>）。<strong>用 <code>env -i … ANTE_HOME=&lt;空目录&gt;</code> 起一个干净环境</strong>：垫片按「有凭证」筛模型列表，环境里带着 <code>DEEPSEEK_API_KEY</code> 之类就画上模型名，而这张图只该有 <code>Auto</code>（完整命令见 <code>script/shot-home.py</code>）。它跑 PTY、用 pyte 把屏幕（含 24 位色）还原出来，再交给 ImageMagick 的 Pango 渲染；字体取 ghostty 的 <code>GoogleSansCode Nerd Font Mono</code>，底色取 <code>ghostty +show-config</code>（TUI 把页面底色留给终端，硬编码就会跟真实观感对不上）。<strong>方块字要贴死</strong>：<code>-interline-spacing</code> 默认 <code>-4</code>（负值收掉行缝），否则 logo 会出现横纹。<strong>另一个坑</strong>：pyte 的 24 位色是<strong>不带 <code>#</code> 的裸十六进制</strong>（<code>ffffff</code>），当成颜色名解析会全部落空、整张图退化成单色——看着像「主题没生效」，其实是解析写错了。</li>
 <li>垫片自己的开关：<code>ANTE_SHIM_TRACE=&lt;文件&gt;</code>（记 Ante 事件全文 + 垫片发布的事件）、<code>SHIM_PERMISSION_MODE=strict|auto|yolo</code>、<code>SHIM_SKIP_EVENTS=</code>、<code>SHIM_TOOL_EVENTS=</code>。</li>
 </ul>
 <h2 id="常驻服务systemd-user"><a class="header" href="#常驻服务systemd-user">常驻服务（systemd user）</a></h2>

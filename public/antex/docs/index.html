@@ -10,10 +10,11 @@
 
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f4f3ee">
+        <meta name="theme-color" content="#f4f4f0">
 
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
@@ -27,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/antex-e837bbbf.css">
+        <link rel="stylesheet" href="theme/antex-26092644.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "light";
-            window.path_to_searchindex_js = "searchindex-2075830e.js";
+            window.path_to_searchindex_js = "searchindex-97b0c5a5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-9c23b680.js"></script>
+        <script src="toc-a421b799.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +179,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="antex-技术文档"><a class="header" href="#antex-技术文档">antex 技术文档</a></h1>
-<p>antex 是 Ante 与 OpenTUI 之间的协议垫片。这里收四份细节分册：实现过程、协议坑、客户端补丁和移动端；它们是 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的细节分册，不是入门材料。站点首页见 <a href="../index.html">antex 站点</a>。</p>
+<p>antex 是 Ante 与 OpenTUI / Android / Rune 之间的协议垫片。这里收五份细节分册：实现过程、协议坑、客户端补丁、移动端和 Rune 桌面端；它们是 <a href="https://github.com/jianlongliu/antex/blob/master/README.md">README</a> 的细节分册，不是入门材料。站点首页见 <a href="../index.html">antex 站点</a>。</p>
 <div class="docs-route">
   <a class="docs-stop" href="implementation.html">
     <span class="docs-num">01 · 实现</span>
@@ -200,6 +201,11 @@
     <strong>移动端</strong>
     <span>官方 Android App 配对、同一会话、网络与安全。</span>
   </a>
+  <a class="docs-stop" href="rune.html">
+    <span class="docs-num">05 · Rune</span>
+    <strong>Rune 桌面端</strong>
+    <span>Add server、Review、Terminal、Open file、图片与已知限制。</span>
+  </a>
 </div>
 
 <h2 id="使用前提"><a class="header" href="#使用前提">使用前提</a></h2>
@@ -207,6 +213,7 @@
 <li>先装好 <a href="https://github.com/AntigmaLabs/ante">Ante</a>；antex 不打包后端。</li>
 <li>支持 Arch Linux x86_64 与 macOS Apple Silicon；其他平台没有实测。</li>
 <li>手机端使用官方 OpenCode Android App（<code>ai.opencode.mobilecode</code>，Android 13+），通过二维码配对同一个常驻服务，见 <a href="mobile.html">移动端</a>。</li>
+<li>桌面端使用 OpenCode Rune 自带的 <code>Settings → Servers → Add server</code> 接入同一个服务，见 <a href="rune.html">Rune 桌面端</a>。</li>
 <li>文档随源码走：正文在仓库的 <code>docs/</code>，站点只做渲染。</li>
 </ul>
 
